@@ -1,0 +1,1731 @@
+WEBVTT
+
+NOTE S13 Bonus: The Security Risks of Vibe Coding with Richard Luna of Protected Harbor
+
+1
+00:00:03.780 --> 00:00:21.180
+<v Noah Labhart>Hello listeners. Today we have an exciting follow-up episode with our friends from Protected Harbor. As a reminder, Protected Harbor engineers and operates infrastructure specific to how your application actually behaves, ensuring your platform remains stable, scalable, and predictable as it grows.
+
+2
+00:00:21.180 --> 00:00:26.240
+<v Noah Labhart>You may remember our conversation with Richard Luna of Protected Harbor who came on the show
+
+3
+00:00:26.240 --> 00:00:31.700
+<v Noah Labhart>in season 12. He returns to the show today to dive into the fast-paced world of AI-assisted
+
+4
+00:00:31.700 --> 00:00:37.280
+<v Noah Labhart>development and the hidden security risks that come with it. As vibe coding gains massive
+
+5
+00:00:37.280 --> 00:00:41.820
+<v Noah Labhart>popularity development teams are shipping software faster than ever. However, beneath
+
+6
+00:00:41.820 --> 00:00:46.800
+<v Noah Labhart>the surface lies a growing landscape of vulnerable code, exposed credentials, and unpredictable
+
+7
+00:00:46.800 --> 00:00:47.960
+<v Noah Labhart>unpredictable infrastructure costs.
+
+8
+00:00:48.540 --> 00:00:52.880
+<v Noah Labhart>Today, Richard and I examine the fine line between fast innovation and the dangerous
+
+9
+00:00:52.880 --> 00:00:57.640
+<v Noah Labhart>reality of production disasters caused by AI agents, unpacking what every engineering
+
+10
+00:00:57.640 --> 00:01:00.920
+<v Noah Labhart>leader needs to know before letting AI write their code base.
+
+11
+00:01:04.520 --> 00:01:07.260
+<v Noah Labhart>Richard, thanks for coming back on to Code Story.
+
+12
+00:01:07.380 --> 00:01:08.460
+<v Noah Labhart>Thanks for being on the show again.
+
+13
+00:01:08.680 --> 00:01:09.180
+<v Richard Luna>You
+
+14
+00:01:09.060 --> 00:01:09.880
+<v Richard Luna>are very welcome.
+
+15
+00:01:10.000 --> 00:01:11.460
+<v Richard Luna>I appreciate the opportunity.
+
+16
+00:01:11.460 --> 00:01:12.200
+<v Noah Labhart>I'm
+
+17
+00:01:12.200 --> 00:01:17.620
+<v Noah Labhart>excited to dive into our topic today around vibe coding as it gains massive popularity.
+
+18
+00:01:18.000 --> 00:01:24.300
+<v Noah Labhart>But beneath the surface, there's lots of things that people don't know about vibe coding and what can come about from it.
+
+19
+00:01:24.380 --> 00:01:27.720
+<v Noah Labhart>And I'm excited to dive in to get your thoughts on that and the industry.
+
+20
+00:01:27.840 --> 00:01:31.340
+<v Noah Labhart>And I have some passionate thoughts myself and really excited for the conversation.
+
+21
+00:01:31.680 --> 00:01:32.180
+<v Richard Luna>I've
+
+22
+00:01:32.120 --> 00:01:35.540
+<v Richard Luna>been doing it now for two years.
+
+23
+00:01:35.620 --> 00:01:40.520
+<v Richard Luna>And it's dramatic, the level of improvement in its ability.
+
+24
+00:01:41.460 --> 00:01:43.080
+<v Richard Luna>And that's been really surprising.
+
+25
+00:01:43.460 --> 00:01:50.260
+<v Richard Luna>I can understand why it's really a lot of entry-level programming jobs are just not
+
+26
+00:01:50.260 --> 00:01:56.120
+<v Richard Luna>available anymore because vibe coding makes a programmer who knows what they're doing
+
+27
+00:01:56.120 --> 00:01:57.380
+<v Richard Luna>much more powerful.
+
+28
+00:01:57.820 --> 00:02:00.080
+<v Richard Luna>However, there's a lot of gotchas with it.
+
+29
+00:02:00.240 --> 00:02:06.980
+<v Richard Luna>And the best way I can think of vibe coding is it's a really smart entry-level programmer.
+
+30
+00:02:06.980 --> 00:02:12.180
+<v Richard Luna>It makes all the same mistakes of an entry-level programmer.
+
+31
+00:02:12.420 --> 00:02:19.000
+<v Richard Luna>And if you don't know what to do or to look at and what to see, you're going to get caught.
+
+32
+00:02:19.400 --> 00:02:28.800
+<v Richard Luna>And then there are the low-code, no-code platforms, which are really adjacent to vibe coding, that do lock-ins.
+
+33
+00:02:28.920 --> 00:02:32.040
+<v Richard Luna>And you really have to watch what's going on there.
+
+34
+00:02:32.220 --> 00:02:32.720
+<v Noah Labhart>Before
+
+35
+00:02:32.600 --> 00:02:36.440
+<v Noah Labhart>we jump into our topic for today, tell the audience about Protected Harbor, right?
+
+36
+00:02:36.980 --> 00:02:37.520
+<v Noah Labhart>that up a little bit.
+
+37
+00:02:37.600 --> 00:02:43.880
+<v Richard Luna>We started as a programming shop, then became an MSP, which then led to us
+
+38
+00:02:43.880 --> 00:02:50.700
+<v Richard Luna>becoming a hosting company. And now we're a SaaS infrastructure organization. We're 78 people
+
+39
+00:02:50.700 --> 00:03:00.220
+<v Richard Luna>and growing. We run the infrastructure for a series of good size SaaS clients, as well as we
+
+40
+00:03:00.220 --> 00:03:04.740
+<v Richard Luna>We still have programming clients, still have MSP clients.
+
+41
+00:03:04.940 --> 00:03:09.860
+<v Richard Luna>We run the gambit, which allows us to really understand how people are using technology
+
+42
+00:03:09.860 --> 00:03:13.880
+<v Richard Luna>and where all the problems are and then plan around it.
+
+43
+00:03:14.180 --> 00:03:16.800
+<v Richard Luna>As a company, we are heavy engineers.
+
+44
+00:03:17.120 --> 00:03:23.280
+<v Richard Luna>Three quarters of the staff are either engineers, programmers, network designers.
+
+45
+00:03:23.860 --> 00:03:26.320
+<v Richard Luna>We're a super geek squad.
+
+46
+00:03:26.780 --> 00:03:28.700
+<v Noah Labhart>Super geek and super knowledgeable.
+
+47
+00:03:30.220 --> 00:03:35.240
+<v Noah Labhart>doing. Tell me what the ethos is for Protected Harbor. It's not just infrastructure. It's not
+
+48
+00:03:35.240 --> 00:03:39.980
+<v Noah Labhart>just building stuff that runs really well, but the whole idea around application-aware
+
+49
+00:03:39.980 --> 00:03:41.100
+<v Richard Luna>infrastructure. The
+
+50
+00:03:41.100 --> 00:03:46.260
+<v Richard Luna>idea about application-aware infrastructure is that an infrastructure can
+
+51
+00:03:46.260 --> 00:03:54.420
+<v Richard Luna>directly impact how an application is viewed and prevent reputation damage. So infrastructure,
+
+52
+00:03:54.420 --> 00:04:01.340
+<v Richard Luna>infrastructure when done right really performs. And it's funny because when applications really
+
+53
+00:04:01.340 --> 00:04:11.240
+<v Richard Luna>perform, they also are better at security. It's the same skill to make an app secure as it is to
+
+54
+00:04:11.240 --> 00:04:17.320
+<v Richard Luna>make it perform. And you look at where, when this component fails, whether it's a software component
+
+55
+00:04:17.320 --> 00:04:19.480
+<v Richard Luna>or a hardware component or a stack component,
+
+56
+00:04:19.640 --> 00:04:21.220
+<v Richard Luna>what's the downstream side?
+
+57
+00:04:21.620 --> 00:04:26.820
+<v Richard Luna>And we don't, as a comment on the world,
+
+58
+00:04:26.880 --> 00:04:28.880
+<v Richard Luna>we don't look enough at testing.
+
+59
+00:04:29.040 --> 00:04:32.600
+<v Richard Luna>I logged into my bank and half the website was off
+
+60
+00:04:32.600 --> 00:04:35.840
+<v Richard Luna>because their provider's widget was down.
+
+61
+00:04:36.020 --> 00:04:38.720
+<v Richard Luna>And so I could check my balance,
+
+62
+00:04:38.800 --> 00:04:40.100
+<v Richard Luna>but I couldn't make a payment.
+
+63
+00:04:40.220 --> 00:04:42.500
+<v Richard Luna>And that was nuts to me.
+
+64
+00:04:42.620 --> 00:04:46.440
+<v Richard Luna>Like, why isn't that redundant somewhere?
+
+65
+00:04:47.320 --> 00:04:48.680
+<v Richard Luna>It's not like there's not enough money.
+
+66
+00:04:49.080 --> 00:04:50.920
+<v Richard Luna>It's how do you do this the right way?
+
+67
+00:04:51.280 --> 00:04:55.940
+<v Richard Luna>And that's what we do for our clients is give them that peace of mind so that they can sleep at night.
+
+68
+00:04:56.100 --> 00:04:56.960
+<v Noah Labhart>No, for sure.
+
+69
+00:04:57.100 --> 00:04:59.900
+<v Noah Labhart>And I've heard conversations kind of jumping into our first topic.
+
+70
+00:04:59.920 --> 00:05:05.240
+<v Noah Labhart>I've heard conversations in the industry from folks that I talk to and engineers that I work with just around code integrity.
+
+71
+00:05:05.420 --> 00:05:08.720
+<v Noah Labhart>And we've seen some solutions built with vibe coding.
+
+72
+00:05:08.820 --> 00:05:15.860
+<v Noah Labhart>And lots of times if they're not built with the code in mind, then the code integrity can be pretty weak.
+
+73
+00:05:17.320 --> 00:05:23.800
+<v Noah Labhart>actually know whether their AI-generated code is robust and secure or secretly, almost simmering
+
+74
+00:05:23.800 --> 00:05:27.180
+<v Noah Labhart>underneath the level, secretly sitting full of exposed vulnerabilities.
+
+75
+00:05:28.320 --> 00:05:33.520
+<v Richard Luna>We have a process that we go through where we will take vibe-coded code and actually
+
+76
+00:05:33.520 --> 00:05:42.820
+<v Richard Luna>run a whole bunch of queries in Codex or Claude and Ollama to look at exposure points.
+
+77
+00:05:43.020 --> 00:05:46.100
+<v Richard Luna>But also we look at what's the intent of the code?
+
+78
+00:05:47.120 --> 00:05:52.540
+<v Richard Luna>code. Because there are things that don't show up. For example, if you have a database that's
+
+79
+00:05:52.540 --> 00:05:57.620
+<v Richard Luna>really critical, you want to run that in HA, right? You want high availability. If this app
+
+80
+00:05:57.620 --> 00:06:03.760
+<v Richard Luna>needs to be stood up all the time, then it should be in a high availability group or some version
+
+81
+00:06:03.760 --> 00:06:09.940
+<v Richard Luna>of high availability. And vibe coding is not going to do that. And so you could have vibe code that's
+
+82
+00:06:09.940 --> 00:06:15.120
+<v Richard Luna>It's actually perfect, secure, but it's not durable, right?
+
+83
+00:06:15.180 --> 00:06:16.720
+<v Richard Luna>It's not ready for growth.
+
+84
+00:06:16.900 --> 00:06:19.600
+<v Richard Luna>And that's where humans go in.
+
+85
+00:06:19.700 --> 00:06:21.400
+<v Richard Luna>But it's really powerful.
+
+86
+00:06:21.980 --> 00:06:25.180
+<v Richard Luna>I'll just share two things that I did.
+
+87
+00:06:25.280 --> 00:06:26.420
+<v Richard Luna>I'm big into home automation.
+
+88
+00:06:26.660 --> 00:06:28.040
+<v Richard Luna>That's just one of my things.
+
+89
+00:06:28.180 --> 00:06:34.380
+<v Richard Luna>And I wanted to measure my power panel, measure the amount of power coming in and out of my
+
+90
+00:06:34.380 --> 00:06:34.880
+<v Richard Luna>house.
+
+91
+00:06:34.700 --> 00:06:40.140
+<v Richard Luna>and I use Homey, which is a cool tool for home automation,
+
+92
+00:06:40.380 --> 00:06:41.600
+<v Richard Luna>and they didn't have a driver.
+
+93
+00:06:41.740 --> 00:06:47.880
+<v Richard Luna>So I knew that what measures the panel has a REST interface
+
+94
+00:06:48.380 --> 00:06:51.400
+<v Richard Luna>and it has an IP address that you can ping on
+
+95
+00:06:51.400 --> 00:06:53.220
+<v Richard Luna>and send the REST request to.
+
+96
+00:06:53.460 --> 00:06:57.420
+<v Richard Luna>So I said, hey, I vibe-coded a driver.
+
+97
+00:06:57.580 --> 00:06:59.380
+<v Richard Luna>I said, here's the endpoint.
+
+98
+00:06:59.620 --> 00:07:01.920
+<v Richard Luna>Here's what I'm looking to do.
+
+99
+00:07:01.920 --> 00:07:04.860
+<v Richard Luna>Here's the home assistant system I'm using.
+
+100
+00:07:05.000 --> 00:07:06.500
+<v Richard Luna>Can you build me a driver?
+
+101
+00:07:07.140 --> 00:07:13.460
+<v Richard Luna>And three hours, I'm going to say two to three hours later, and seven versions, I had a driver
+
+102
+00:07:13.460 --> 00:07:13.960
+<v Richard Luna>that worked.
+
+103
+00:07:14.060 --> 00:07:18.900
+<v Richard Luna>And that's not something I would have been able to do in the past, right?
+
+104
+00:07:19.020 --> 00:07:23.740
+<v Richard Luna>Not, I would have switched home assistants or I would have put in, put a device in that
+
+105
+00:07:24.320 --> 00:07:29.460
+<v Richard Luna>integrates between what I'm trying to do, or I would have bought a new system to capture
+
+106
+00:07:29.460 --> 00:07:30.880
+<v Richard Luna>the electrical information.
+
+107
+00:07:31.920 --> 00:07:36.000
+<v Richard Luna>It just gave me another option that I didn't have without vibe coding.
+
+108
+00:07:36.200 --> 00:07:39.540
+<v Noah Labhart>Oh, it's incredibly powerful and it enables you to do a lot of things.
+
+109
+00:07:39.600 --> 00:07:44.440
+<v Noah Labhart>And that's probably one of the first examples I've heard of someone building a driver, more
+
+110
+00:07:44.440 --> 00:07:45.640
+<v Noah Labhart>of a lower level thing.
+
+111
+00:07:45.840 --> 00:07:46.340
+<v Noah Labhart>Yeah.
+
+112
+00:07:46.120 --> 00:07:48.780
+<v Richard Luna>I'm all about how do you get stuff done, right?
+
+113
+00:07:48.900 --> 00:07:50.420
+<v Richard Luna>What's the problem you're trying to solve?
+
+114
+00:07:50.540 --> 00:07:52.460
+<v Richard Luna>And am I just creating a new problem?
+
+115
+00:07:52.720 --> 00:07:57.900
+<v Richard Luna>On the flip side, I had a light that I couldn't find a driver for.
+
+116
+00:07:58.040 --> 00:07:59.620
+<v Richard Luna>It's a Zigbee light.
+
+117
+00:07:59.620 --> 00:08:06.500
+<v Richard Luna>Right. And so I vibe coded a driver for it. And like every fourth or fifth time, I'll get a time
+
+118
+00:08:06.500 --> 00:08:13.620
+<v Richard Luna>out in the driver. And it's just not worth fixing because it works 85, 90% of the time. That's the
+
+119
+00:08:13.620 --> 00:08:18.820
+<v Richard Luna>difference between production and vibe coding, right? It's, Hey, this is a bandaid and it'll
+
+120
+00:08:18.820 --> 00:08:25.660
+<v Richard Luna>get you across. And vibe coding is amazing for doing demos and getting proof of concept that
+
+121
+00:08:25.660 --> 00:08:30.820
+<v Richard Luna>That is stellar because you can go in and things you don't think of,
+
+122
+00:08:30.920 --> 00:08:34.360
+<v Richard Luna>vibe coding will add to it, right?
+
+123
+00:08:34.480 --> 00:08:37.780
+<v Richard Luna>If you don't think about, oh, I'm going to have multiple users here,
+
+124
+00:08:37.880 --> 00:08:40.920
+<v Richard Luna>so I'm going to need a login screen.
+
+125
+00:08:41.120 --> 00:08:43.840
+<v Richard Luna>And okay, here's a login screen,
+
+126
+00:08:43.920 --> 00:08:48.080
+<v Richard Luna>but also we'll create a database for your user IDs.
+
+127
+00:08:48.600 --> 00:08:52.140
+<v Richard Luna>And so you don't have to explicitly state those.
+
+128
+00:08:52.180 --> 00:08:54.500
+<v Richard Luna>So that's the really cool part about vibe coding.
+
+129
+00:08:55.660 --> 00:09:01.820
+<v Richard Luna>next iteration? Is the database secure? Is it running on the same machine or is it on a separate
+
+130
+00:09:01.820 --> 00:09:08.100
+<v Richard Luna>machine so that you've got isolation? I talked about HA. Is it clear text or not clear text?
+
+131
+00:09:08.480 --> 00:09:14.980
+<v Richard Luna>That's where all, that's the ugly part is, especially when it comes to health data,
+
+132
+00:09:15.800 --> 00:09:20.660
+<v Richard Luna>secure systems, you want to make sure it's all encrypted. I can make the argument both ways,
+
+133
+00:09:20.660 --> 00:09:27.380
+<v Richard Luna>right? We had an issue come up today. A client wants, one of our SaaS clients wants, their client
+
+134
+00:09:27.380 --> 00:09:33.720
+<v Richard Luna>is asking for the database to be encrypted, but it's a database that's always open. So what's the
+
+135
+00:09:33.720 --> 00:09:38.020
+<v Richard Luna>point, right? Because it'll only be encrypted when it's at rest, but it's never at rest.
+
+136
+00:09:38.680 --> 00:09:45.820
+<v Richard Luna>So my attitude was, I value that they're asking for it and let's go ahead and do it. But the net
+
+137
+00:09:45.820 --> 00:09:50.580
+<v Richard Luna>net reality is it's not going to do anything. It's not going to improve security, but it'll make
+
+138
+00:09:50.580 --> 00:09:54.180
+<v Richard Luna>everybody feel good. And there's no harm to it. So let's go ahead and do it.
+
+139
+00:09:54.460 --> 00:09:58.940
+<v Noah Labhart>No, and I can hear what you're saying. And I agree that vibe coding is incredibly powerful
+
+140
+00:09:58.940 --> 00:10:03.640
+<v Noah Labhart>and you can build some cool stuff. But even the research shows that thousands of vulnerabilities
+
+141
+00:10:03.640 --> 00:10:09.040
+<v Noah Labhart>and hundreds of exposed credentials and deployed vibe coded apps are out there. Why do you think
+
+142
+00:10:09.040 --> 00:10:14.880
+<v Noah Labhart>that those that are exposed through AI workflows are less likely to be fixed compared to traditional
+
+143
+00:10:15.820 --> 00:10:37.940
+<v Richard Luna>Because nobody checks. You really have to have been burned as a programmer or a program manager to get a program, to get some code out there and get it used and get feedback. It's a cycle, right? And the vibe coding is entering the cycle and it can look pretty and look great.
+
+144
+00:10:37.940 --> 00:10:40.780
+<v Richard Luna>and you test it once or twice and you think everything's fine,
+
+145
+00:10:40.940 --> 00:10:44.720
+<v Richard Luna>but then you put it in production and 10 people use it
+
+146
+00:10:44.720 --> 00:10:46.160
+<v Richard Luna>and all of a sudden it's crashing all the time.
+
+147
+00:10:46.420 --> 00:10:49.520
+<v Richard Luna>So you got to test, like whatever you do.
+
+148
+00:10:49.700 --> 00:10:52.580
+<v Richard Luna>The rule didn't change just because it's vibe coding.
+
+149
+00:10:52.860 --> 00:10:57.660
+<v Richard Luna>If I hire a programmer and they're brand new and I don't know them,
+
+150
+00:10:57.720 --> 00:11:01.840
+<v Richard Luna>then when they submit code, we're going to do a deep dive on the code
+
+151
+00:11:01.840 --> 00:11:05.140
+<v Richard Luna>and make sure, hey, are all your connections, are you secure?
+
+152
+00:11:05.140 --> 00:11:06.200
+<v Richard Luna>Do you have tokens?
+
+153
+00:11:06.460 --> 00:11:08.760
+<v Richard Luna>Is your passwords all encrypted?
+
+154
+00:11:09.000 --> 00:11:11.560
+<v Richard Luna>Are there no passwords in your code?
+
+155
+00:11:12.460 --> 00:11:14.240
+<v Richard Luna>But where's all the training material?
+
+156
+00:11:14.520 --> 00:11:17.140
+<v Richard Luna>Training material is Reddit and every place else.
+
+157
+00:11:17.220 --> 00:11:19.480
+<v Richard Luna>So somebody will say, here's my sample code.
+
+158
+00:11:19.620 --> 00:11:21.860
+<v Richard Luna>And the sample codes, of course, has their password.
+
+159
+00:11:21.980 --> 00:11:23.620
+<v Richard Luna>So now the world has their password.
+
+160
+00:11:24.100 --> 00:11:26.520
+<v Noah Labhart>The age-old sharing on social media problem.
+
+161
+00:11:26.760 --> 00:11:27.260
+<v Richard Luna>And
+
+162
+00:11:26.980 --> 00:11:28.380
+<v Richard Luna>it's only going to get worse, right?
+
+163
+00:11:28.460 --> 00:11:33.980
+<v Richard Luna>Because then you take vibe coding and then you vibe code the output on Reddit or wherever
+
+164
+00:11:35.280 --> 00:11:39.300
+<v Richard Luna>training cycle is going to be. And now you're just going to get garbage on top of garbage.
+
+165
+00:11:39.520 --> 00:11:44.500
+<v Noah Labhart>You're talking about accountability there too, where you have to be held accountable for the
+
+166
+00:11:44.500 --> 00:11:49.160
+<v Noah Labhart>code you create, held accountable for how you share it, the things that you have in it. And
+
+167
+00:11:49.160 --> 00:11:55.160
+<v Noah Labhart>then also there has to be, there are other kind of issues in there around agents and coding and
+
+168
+00:11:55.160 --> 00:12:01.180
+<v Noah Labhart>also the permissions that we give to agents as well. And we saw a case in 2026 where an entire
+
+169
+00:12:01.180 --> 00:12:05.240
+<v Noah Labhart>entire company's database was, and this is probably not the only case, company's production
+
+170
+00:12:05.240 --> 00:12:10.020
+<v Noah Labhart>database was deleted. How do we go about solving that problem, right? Over-permissioning agents,
+
+171
+00:12:10.180 --> 00:12:14.780
+<v Noah Labhart>giving them too much access when they really aren't the ones that are accountable to the action?
+
+172
+00:12:15.000 --> 00:12:21.600
+<v Richard Luna>The thing is, at some point, you got to test and scale. If you're using agent technology,
+
+173
+00:12:22.080 --> 00:12:28.860
+<v Richard Luna>take an extra week and spin up a thousand agents and keep a log on what they're doing
+
+174
+00:12:28.860 --> 00:12:35.460
+<v Richard Luna>and see if they can discover any failures in your code before you go out there.
+
+175
+00:12:35.620 --> 00:12:39.220
+<v Richard Luna>It's really hard because I don't use vibe coding.
+
+176
+00:12:39.400 --> 00:12:41.120
+<v Richard Luna>I wouldn't put vibe coding into production.
+
+177
+00:12:41.400 --> 00:12:42.280
+<v Richard Luna>I think that's suicide.
+
+178
+00:12:42.720 --> 00:12:47.840
+<v Richard Luna>But as a tool, like in the examples I gave you and doing demos, I think it's awesome.
+
+179
+00:12:48.080 --> 00:12:54.140
+<v Richard Luna>But in all those cases, it's a tool to make a programmer or an engineer or a designer
+
+180
+00:12:54.140 --> 00:12:58.760
+<v Richard Luna>better than what they are or faster than what they are.
+
+181
+00:12:58.880 --> 00:13:01.460
+<v Richard Luna>But in the end, if you're using vibe coding
+
+182
+00:13:01.460 --> 00:13:04.420
+<v Richard Luna>and you're hoping that it's going to be production ready
+
+183
+00:13:04.420 --> 00:13:07.480
+<v Richard Luna>and have all the bells and whistles of a modern app,
+
+184
+00:13:07.720 --> 00:13:09.580
+<v Richard Luna>you're just going to flame and burn.
+
+185
+00:13:10.040 --> 00:13:14.120
+<v Richard Luna>We've got new customers that came to us through vibe coding
+
+186
+00:13:14.120 --> 00:13:17.620
+<v Richard Luna>that they're like, we're getting scale problems.
+
+187
+00:13:17.700 --> 00:13:20.020
+<v Richard Luna>And like, okay, we can dive in and look.
+
+188
+00:13:20.020 --> 00:13:27.440
+<v Richard Luna>And we've migrated them out because the other, they, the backend of the vibe coding is where
+
+189
+00:13:27.440 --> 00:13:28.120
+<v Richard Luna>do you host it?
+
+190
+00:13:28.240 --> 00:13:34.340
+<v Richard Luna>And so it's become a whole new business for us because we're, we do DevOps, we do infrastructure.
+
+191
+00:13:34.920 --> 00:13:39.440
+<v Richard Luna>And so it's a whole nother model for us to do vibe coding.
+
+192
+00:13:39.580 --> 00:13:42.240
+<v Richard Luna>And then we've, we see the slop, right?
+
+193
+00:13:42.360 --> 00:13:43.320
+<v Richard Luna>And you got to fix it.
+
+194
+00:13:43.440 --> 00:13:43.940
+<v Richard Luna>Yeah,
+
+195
+00:13:43.960 --> 00:13:44.460
+<v Noah Labhart>for sure.
+
+196
+00:13:44.500 --> 00:13:49.820
+<v Noah Labhart>And I'm with you on vibe coding, the power, and also not shipping it to production because
+
+197
+00:13:50.020 --> 00:13:56.180
+<v Noah Labhart>can create disasters. And a recent survey reveals that there's a lot of CTOs out there that report
+
+198
+00:13:56.180 --> 00:14:01.700
+<v Noah Labhart>that these vibe coding disasters somehow make it to production. I think you mentioned a couple of
+
+199
+00:14:01.700 --> 00:14:05.140
+<v Noah Labhart>these, but just to give it some open space, what are some of the common threads there on connecting
+
+200
+00:14:05.140 --> 00:14:06.140
+<v Noah Labhart>these incidents?
+
+201
+00:14:06.460 --> 00:14:11.780
+<v Richard Luna>Not understanding the importance of security and not understanding the need for it.
+
+202
+00:14:11.860 --> 00:14:17.240
+<v Richard Luna>And this applies to regular programmers than anything else. Then just like vibe coding,
+
+203
+00:14:17.240 --> 00:14:18.460
+<v Richard Luna>It's just on scale.
+
+204
+00:14:18.600 --> 00:14:21.340
+<v Richard Luna>It goes to a higher scale when it comes to vibe coding.
+
+205
+00:14:22.040 --> 00:14:25.940
+<v Richard Luna>But are your forms protected against SQL injection, right?
+
+206
+00:14:26.020 --> 00:14:29.820
+<v Richard Luna>Is your data stored at rest?
+
+207
+00:14:29.980 --> 00:14:32.760
+<v Richard Luna>Are you encrypted end-to-end in transit?
+
+208
+00:14:32.960 --> 00:14:36.580
+<v Richard Luna>Those are all key security components.
+
+209
+00:14:37.020 --> 00:14:39.920
+<v Richard Luna>Then you have a whole other layer, which is access.
+
+210
+00:14:40.240 --> 00:14:44.600
+<v Richard Luna>So if you allow elevated permissions at some point,
+
+211
+00:14:44.600 --> 00:14:50.340
+<v Richard Luna>then you have no security because somebody can fool the elevated permission and hack in.
+
+212
+00:14:51.060 --> 00:14:59.140
+<v Richard Luna>So everything I'm describing is why you still have to have people who have specialties in
+
+213
+00:14:59.140 --> 00:15:05.820
+<v Richard Luna>security and database management, in infrastructure, and they've got to have a meeting of the minds
+
+214
+00:15:05.820 --> 00:15:11.520
+<v Richard Luna>and have to be held accountable. But you can definitely vibe code tools and solutions as
+
+215
+00:15:11.520 --> 00:15:16.580
+<v Richard Luna>as long as somebody at the end of it is going through a process to be checked.
+
+216
+00:15:16.760 --> 00:15:19.700
+<v Richard Luna>And a lot of places don't want to take their time.
+
+217
+00:15:19.780 --> 00:15:23.340
+<v Richard Luna>Then you're going to get burned because you're going to take the time, right?
+
+218
+00:15:23.380 --> 00:15:29.260
+<v Richard Luna>That's the thing that kills me is when you do a deep dive into an attack or an outage,
+
+219
+00:15:29.260 --> 00:15:32.620
+<v Richard Luna>whatever, you always find that they knew there was a problem.
+
+220
+00:15:32.800 --> 00:15:34.920
+<v Richard Luna>They just didn't want to take the time to fix it.
+
+221
+00:15:35.080 --> 00:15:39.740
+<v Richard Luna>All right, now you are going to take the time to fix it because it's not working anymore.
+
+222
+00:15:41.520 --> 00:15:43.640
+<v Noah Labhart>The time will be taken at some point.
+
+223
+00:15:43.720 --> 00:15:49.440
+<v Noah Labhart>And another area around AI and the headlines you see around is around cost.
+
+224
+00:15:50.240 --> 00:15:56.540
+<v Noah Labhart>And there can be lots of infrastructure costs related to AI and with vibe coding.
+
+225
+00:15:56.700 --> 00:15:59.100
+<v Noah Labhart>And that's something that you specialize in.
+
+226
+00:15:59.160 --> 00:16:02.700
+<v Noah Labhart>And you and the folks at Protected Harbor, you guys are experts at that.
+
+227
+00:16:02.820 --> 00:16:06.780
+<v Noah Labhart>How do engineering teams prevent these kind of booby traps for costs?
+
+228
+00:16:06.780 --> 00:16:30.100
+<v Richard Luna>In vibe coding, it's really hard because when you're saying, hey, I'm going to spin up a database, I need it. So when you vibe code and you set up a database, that's generally going to be in their infrastructure. And that's going to cost a lot. Every time you hit that data, every time a user logs in, you're going to get banged.
+
+229
+00:16:30.580 --> 00:16:38.040
+<v Richard Luna>So how about you put the data somewhere else in an environment that's low cost or an environment that's isolated?
+
+230
+00:16:38.320 --> 00:16:40.120
+<v Richard Luna>First of all, you'll get better protection.
+
+231
+00:16:40.260 --> 00:16:42.980
+<v Richard Luna>Second of all, you'll control your expenses.
+
+232
+00:16:43.220 --> 00:16:44.920
+<v Richard Luna>And that's the surprise.
+
+233
+00:16:45.080 --> 00:16:48.860
+<v Richard Luna>It's your questions around surprise cloud bills.
+
+234
+00:16:49.360 --> 00:16:54.960
+<v Richard Luna>That applies, definitely applies to vibe coding, but that applies to anything that's in the cloud.
+
+235
+00:16:54.960 --> 00:17:02.440
+<v Richard Luna>The number of public cloud bills that I've seen for clients for hosting their databases,
+
+236
+00:17:02.700 --> 00:17:10.180
+<v Richard Luna>hosting their VMs, hosting their infrastructure is huge. And they can't make heads or tails out
+
+237
+00:17:10.180 --> 00:17:17.360
+<v Richard Luna>of it and they can't predict what it's going to be. So that's an area we specialize in. We'll
+
+238
+00:17:17.360 --> 00:17:24.180
+<v Richard Luna>do flat rate. We put them in our own private cloud and here you go. And so here's the cost.
+
+239
+00:17:24.960 --> 00:17:29.980
+<v Richard Luna>it comes to vibe coding, it adds yet another layer that you've got to go through because
+
+240
+00:17:29.980 --> 00:17:37.620
+<v Richard Luna>the vibe coding platform is going to embed the database for what is easy for them to create,
+
+241
+00:17:37.800 --> 00:17:47.080
+<v Richard Luna>what their code is to create, not what is durable, not what is cost effective for the person who's
+
+242
+00:17:47.080 --> 00:17:52.240
+<v Richard Luna>actually doing the vibe coding. And it's just like what the public clouds do, right? You want
+
+243
+00:17:52.240 --> 00:17:59.620
+<v Richard Luna>use the public cloud for archiving, it's like pennies to submit data. But then if you need to
+
+244
+00:17:59.620 --> 00:18:05.260
+<v Richard Luna>retrieve it, it's hundreds of dollars. So what's the concept behind that? You're going to say,
+
+245
+00:18:05.320 --> 00:18:11.540
+<v Richard Luna>we barely look at our archives. Oh, okay. So then we can just put it here. Oh, look, it didn't cost
+
+246
+00:18:11.540 --> 00:18:16.800
+<v Richard Luna>us anything. It's not going to cost us anything. And then it gets into the real world and you
+
+247
+00:18:16.800 --> 00:18:20.900
+<v Richard Luna>realize that you're doing three or four restores a month. And all of a sudden what you thought was
+
+248
+00:18:22.240 --> 00:18:27.200
+<v Richard Luna>thousand dollars, right? And that's the, that's how you get into the surprise bills.
+
+249
+00:18:27.200 --> 00:18:28.480
+<v Noah Labhart>That, that's clear,
+
+250
+00:18:28.480 --> 00:18:33.860
+<v Noah Labhart>as clear as a bell to me. I think the next topic I want to dive into is something that really hits
+
+251
+00:18:33.860 --> 00:18:38.740
+<v Noah Labhart>home for me and I kind of feel it in my heart as an engineer and a CTO myself, but it's around
+
+252
+00:18:38.740 --> 00:18:45.380
+<v Noah Labhart>architectural drift with with vibe coding how do you maintain a clean consistent software
+
+253
+00:18:45.380 --> 00:18:51.740
+<v Noah Labhart>architecture when your ai prompts and how what that what is being built often goes often cause
+
+254
+00:18:52.240 --> 00:18:58.260
+<v Noah Labhart>degradation. I think that it may not even be bad code, but it's different code, or it could be bad
+
+255
+00:18:58.260 --> 00:19:02.880
+<v Noah Labhart>code that's degrading how you do your platform. In your opinion, how do you go about maintaining
+
+256
+00:19:02.880 --> 00:19:03.400
+<v Noah Labhart>that?
+
+257
+00:19:03.580 --> 00:19:09.160
+<v Richard Luna>That's a tough one. If you're doing demos, I think you can make open-ended prompts, right?
+
+258
+00:19:09.240 --> 00:19:14.460
+<v Richard Luna>Everything with vibe coding is how tight is the prompt. And then you have to double check how
+
+259
+00:19:14.460 --> 00:19:20.340
+<v Richard Luna>tight was the output to what you prompted. It can be really effective and powerful to do a module
+
+260
+00:19:22.300 --> 00:19:28.540
+<v Richard Luna>vibe code because you're scaling it down to something straightforward and simple.
+
+261
+00:19:28.880 --> 00:19:36.460
+<v Richard Luna>That's the most effective way I've seen to use vibe coding in production is do this on a modular
+
+262
+00:19:36.460 --> 00:19:42.840
+<v Richard Luna>by modular basis. When you go up and say, I'm going to vibe code the whole app, then you get
+
+263
+00:19:42.840 --> 00:19:49.520
+<v Richard Luna>into trouble because you're giving the system more and more latitude with how wide the prompt
+
+264
+00:19:49.520 --> 00:19:55.220
+<v Richard Luna>should be. And that's when it's going to do what it thinks is most expeditious, which is how I
+
+265
+00:19:55.220 --> 00:20:01.120
+<v Richard Luna>produce the most amount of code for the least number of tokens and do it the easiest way possible,
+
+266
+00:20:01.300 --> 00:20:06.800
+<v Richard Luna>which in most cases is not in the interest of the person who's actually doing the vibe coding.
+
+267
+00:20:06.980 --> 00:20:08.500
+<v Richard Luna>Does that make all sense?
+
+268
+00:20:08.840 --> 00:20:12.460
+<v Noah Labhart>It makes all sense. Yeah. And that one's a hard one for me.
+
+269
+00:20:12.600 --> 00:20:17.620
+<v Noah Labhart>And I appreciate how you're phrasing that and acknowledging too that it's a problem that's
+
+270
+00:20:19.520 --> 00:20:22.860
+<v Richard Luna>I mean, you get somebody who writes bad code, right?
+
+271
+00:20:22.960 --> 00:20:24.840
+<v Richard Luna>How do you deal with writing bad code?
+
+272
+00:20:25.060 --> 00:20:26.820
+<v Richard Luna>You better check it.
+
+273
+00:20:27.040 --> 00:20:33.120
+<v Richard Luna>And if this person you know is writing bad code, get them to do less code.
+
+274
+00:20:33.560 --> 00:20:36.140
+<v Richard Luna>So get it to a point that you can control it.
+
+275
+00:20:36.200 --> 00:20:37.700
+<v Richard Luna>That's no different than in vibe coding.
+
+276
+00:20:38.040 --> 00:20:40.700
+<v Richard Luna>And again, production versus demo, right?
+
+277
+00:20:40.800 --> 00:20:45.680
+<v Richard Luna>In the example I used, I was writing drivers for my home.
+
+278
+00:20:45.680 --> 00:20:51.940
+<v Richard Luna>I don't care if it's crap code because I'm not going to have a million times that I'm going to run this module.
+
+279
+00:20:52.080 --> 00:20:54.460
+<v Richard Luna>It'll be five times a day, 10 times a day.
+
+280
+00:20:54.600 --> 00:21:02.120
+<v Richard Luna>So that's a whole nother scale than I'm going to have 10,000 people or 100,000 or a million people use this app.
+
+281
+00:21:02.320 --> 00:21:14.540
+<v Noah Labhart>Okay, so there is a trap in vibe coding and particularly mentioning Veracode's recent testing around 45% of AI generated code contains security flaws.
+
+282
+00:21:15.680 --> 00:21:18.800
+<v Noah Labhart>95% of it syntax-wise is good.
+
+283
+00:21:19.040 --> 00:21:22.560
+<v Noah Labhart>How do teams combat this illusion of correctness?
+
+284
+00:21:22.640 --> 00:21:29.620
+<v Noah Labhart>And I have some thoughts there on that deceptive 95% correct trap,
+
+285
+00:21:29.800 --> 00:21:31.880
+<v Noah Labhart>but I'm really curious how you see that.
+
+286
+00:21:32.060 --> 00:21:32.580
+<v Richard Luna>I gave
+
+287
+00:21:32.580 --> 00:21:34.980
+<v Richard Luna>you one example that was just off the top of my head,
+
+288
+00:21:35.060 --> 00:21:37.740
+<v Richard Luna>which is the code can be perfect, but then you're using clear text.
+
+289
+00:21:38.020 --> 00:21:42.240
+<v Richard Luna>Or the code can be perfect, but the forms have a lack of SQL injection.
+
+290
+00:21:42.240 --> 00:21:47.860
+<v Richard Luna>or the code can be perfect and it has passwords embedded in it.
+
+291
+00:21:47.940 --> 00:21:53.000
+<v Richard Luna>Those are all things that will pass a vibe code environment,
+
+292
+00:21:53.360 --> 00:21:57.540
+<v Richard Luna>but are all absolute no-no's to do.
+
+293
+00:21:57.960 --> 00:22:02.420
+<v Richard Luna>So it all comes down to if you're using prompts
+
+294
+00:22:02.420 --> 00:22:05.300
+<v Richard Luna>and that's the only way you want to go, ask for zero trust.
+
+295
+00:22:05.860 --> 00:22:09.200
+<v Richard Luna>Say I want to add zero trust to this environment,
+
+296
+00:22:09.200 --> 00:22:14.040
+<v Richard Luna>then you should be a little bit better protected.
+
+297
+00:22:14.440 --> 00:22:20.080
+<v Richard Luna>But that's what we find when we go in to do this work for clients,
+
+298
+00:22:20.340 --> 00:22:25.660
+<v Richard Luna>is these are the pieces we are all peeling apart and looking at and fixing.
+
+299
+00:22:27.820 --> 00:22:32.100
+<v Richard Luna>When you vibe code an entire app, you're giving the design of the app away.
+
+300
+00:22:32.300 --> 00:22:35.840
+<v Richard Luna>And that's typically the Achilles heel.
+
+301
+00:22:35.840 --> 00:22:41.880
+<v Richard Luna>and the best way, like I said, the best way to use vibe coding is modular. The worst way to do it is
+
+302
+00:22:41.880 --> 00:22:46.980
+<v Richard Luna>I'm here, design the whole thing for me. But if it's only a demo, I got no problem with that,
+
+303
+00:22:47.060 --> 00:22:51.420
+<v Richard Luna>right? That's, that totally makes sense. And you're looking for look and feel. You're not
+
+304
+00:22:51.420 --> 00:22:57.580
+<v Richard Luna>looking for production perfection, but if you want production perfection, then that's a whole
+
+305
+00:22:57.580 --> 00:23:02.200
+<v Richard Luna>nother level. And when we do this work, we've got to go through the code that it outputted,
+
+306
+00:23:02.200 --> 00:23:06.720
+<v Richard Luna>look at how many vendor hooks did they put into the code.
+
+307
+00:23:06.840 --> 00:23:08.540
+<v Richard Luna>So those all have to come out.
+
+308
+00:23:08.640 --> 00:23:12.120
+<v Richard Luna>Where can we replace that with open source hooks as needed?
+
+309
+00:23:12.320 --> 00:23:15.020
+<v Richard Luna>Then we look at the security of the code.
+
+310
+00:23:15.160 --> 00:23:18.640
+<v Richard Luna>Where is the actual data for this app living?
+
+311
+00:23:19.020 --> 00:23:22.480
+<v Richard Luna>So if they stuck it in their environment,
+
+312
+00:23:22.640 --> 00:23:23.320
+<v Richard Luna>then we're going to say,
+
+313
+00:23:23.820 --> 00:23:25.980
+<v Richard Luna>we'll spin up a Postgres database here
+
+314
+00:23:25.980 --> 00:23:29.860
+<v Richard Luna>or another storage medium S3 stored somewhere else
+
+315
+00:23:29.860 --> 00:23:31.060
+<v Richard Luna>and we'll place it there.
+
+316
+00:23:32.200 --> 00:23:40.860
+<v Richard Luna>doing at that point. We're redesigning the app. We are decluttering the app. That in my industry
+
+317
+00:23:40.860 --> 00:23:46.660
+<v Richard Luna>as a SaaS infrastructure engineering company, that's our future. It's going to be more of these
+
+318
+00:23:46.660 --> 00:23:52.800
+<v Richard Luna>because people are going to write crap code and nobody's incentivized to write good vibe code
+
+319
+00:23:52.800 --> 00:23:59.700
+<v Richard Luna>because where's the sample set? Reddit. So those are people all asking for questions. Hey, please
+
+320
+00:23:59.700 --> 00:24:00.520
+<v Richard Luna>please help me with this.
+
+321
+00:24:00.560 --> 00:24:01.380
+<v Richard Luna>Please help me with that.
+
+322
+00:24:01.500 --> 00:24:03.220
+<v Richard Luna>The people who have the solid code,
+
+323
+00:24:03.340 --> 00:24:04.540
+<v Richard Luna>they're not posting it saying,
+
+324
+00:24:04.700 --> 00:24:05.900
+<v Richard Luna>here, this is a solid code.
+
+325
+00:24:06.460 --> 00:24:07.020
+<v Richard Luna>Take a
+
+326
+00:24:07.020 --> 00:24:07.520
+<v Richard Luna>look.
+
+327
+00:24:07.260 --> 00:24:07.960
+<v Noah Labhart>That's interesting.
+
+328
+00:24:08.120 --> 00:24:09.940
+<v Noah Labhart>Okay, that brings up a question for me
+
+329
+00:24:09.940 --> 00:24:11.880
+<v Noah Labhart>as just in parallel what we're talking about.
+
+330
+00:24:12.020 --> 00:24:13.120
+<v Noah Labhart>So you got Reddit,
+
+331
+00:24:13.140 --> 00:24:14.680
+<v Noah Labhart>and that's what a lot of these models
+
+332
+00:24:14.680 --> 00:24:15.820
+<v Noah Labhart>are trained off of, right?
+
+333
+00:24:16.080 --> 00:24:17.160
+<v Noah Labhart>Majority-wise is that.
+
+334
+00:24:17.240 --> 00:24:17.740
+<v Richard Luna>It's
+
+335
+00:24:17.560 --> 00:24:18.880
+<v Richard Luna>the big, yeah, that was the big,
+
+336
+00:24:19.340 --> 00:24:21.440
+<v Richard Luna>that's the big repository, but there's others.
+
+337
+00:24:21.620 --> 00:24:22.120
+<v Richard Luna>Yeah, sure.
+
+338
+00:24:22.280 --> 00:24:26.140
+<v Noah Labhart>But say for some magic,
+
+339
+00:24:26.140 --> 00:24:32.560
+<v Noah Labhart>magic scenario where GitHub allowed everyone to share all of their source code, like where all
+
+340
+00:24:32.560 --> 00:24:36.520
+<v Noah Labhart>the source code is, all the good code, right? That's all in private repositories and we could
+
+341
+00:24:36.520 --> 00:24:37.760
+<v Noah Labhart>train models to do that.
+
+342
+00:24:37.920 --> 00:24:39.440
+<v Richard Luna>GitHub would be out of business.
+
+343
+00:24:40.920 --> 00:24:44.300
+<v Noah Labhart>Right. Do you think, yeah, do you think it would fix the model problem though?
+
+344
+00:24:44.400 --> 00:24:44.900
+<v Richard Luna>It
+
+345
+00:24:44.540 --> 00:24:48.240
+<v Richard Luna>would make it better and it would make it different. And where I can see this really
+
+346
+00:24:48.240 --> 00:24:53.340
+<v Richard Luna>working, to be honest, is if you have a code base that you know is solid and stable,
+
+347
+00:24:53.340 --> 00:24:57.040
+<v Richard Luna>Now, the vibe code could be a lot better, right?
+
+348
+00:24:57.100 --> 00:25:02.600
+<v Richard Luna>Because you're training it and you exclude every, exclude all the public and train your
+
+349
+00:25:02.600 --> 00:25:05.360
+<v Richard Luna>model exclusively on your internal code.
+
+350
+00:25:05.560 --> 00:25:11.100
+<v Richard Luna>Now you have a much better chance at writing code that's in lined or lined up with your,
+
+351
+00:25:11.160 --> 00:25:12.040
+<v Richard Luna>your values.
+
+352
+00:25:12.820 --> 00:25:14.620
+<v Richard Luna>It's the same thing like market.
+
+353
+00:25:14.940 --> 00:25:21.860
+<v Richard Luna>We do, we use AI for a lot of our marketing and the engine that I use to write is something
+
+354
+00:25:23.340 --> 00:25:30.780
+<v Richard Luna>I don't do my marketing on the public cloud. I do it on an engine that I fed and trained.
+
+355
+00:25:30.780 --> 00:25:54.440
+<v Noah Labhart>That makes sense. Okay. I want to move into this next problem and it touches on things we've already talked about in accountability, right? The 2 a.m. debugging problem, right? When a vibe coded application breaks in the middle of the night, there's no human on call who actually wrote or understands the code. How do you handle that type of incident response, right? How do you respond to those types of issues when the agent that wrote the code is not accountable?
+
+356
+00:25:54.440 --> 00:26:10.640
+<v Richard Luna>As a vendor, like if I was a vendor to a client who has this problem, we have a process that we go through where we snap the app back in time and see what broke about the operating environment that was different. And we can do that at two o'clock in the morning.
+
+357
+00:26:10.640 --> 00:26:19.720
+<v Richard Luna>As a manager of that app, then I would say we need to improve our testing environment.
+
+358
+00:26:19.980 --> 00:26:27.820
+<v Richard Luna>What was it about what occurred at 2 o'clock in the morning that we were not prepared for, that we did not test for?
+
+359
+00:26:28.020 --> 00:26:34.000
+<v Richard Luna>Because you should be able, a critical failure like that, you should be able to test for.
+
+360
+00:26:34.000 --> 00:26:39.920
+<v Richard Luna>What we usually see when there's bad code is memory leaks.
+
+361
+00:26:40.440 --> 00:26:45.560
+<v Richard Luna>Memory leaks are like the hallmark of there's other problems deep down.
+
+362
+00:26:45.860 --> 00:26:47.780
+<v Richard Luna>And so initially what will happen?
+
+363
+00:26:48.060 --> 00:26:53.520
+<v Richard Luna>A coder will say, you know what, let's just put a reboot routine in once a day.
+
+364
+00:26:53.600 --> 00:26:55.900
+<v Richard Luna>And everybody thinks the problem went away.
+
+365
+00:26:55.980 --> 00:26:58.160
+<v Richard Luna>And then more people get at it.
+
+366
+00:26:58.160 --> 00:27:21.640
+<v Richard Luna>And all of a sudden, what was a problem that you band-aid by just rebooting and clearing cache or clearing memory has now resurfaced, except now it's happening every hour, right? Because you didn't take the time to figure out where was the memory leak in the beginning. Those are the kind of ugly vibe coding events that occur. And that one's a difficult one.
+
+367
+00:27:21.640 --> 00:27:22.480
+<v Noah Labhart>No doubt.
+
+368
+00:27:22.780 --> 00:27:44.840
+<v Noah Labhart>Okay, let's go into infrastructure. Bread and butter, Protected Harbor, right? Can modern infrastructure step in to catch, isolate, and diagnose application failures that human developers can no longer quickly trace? And that kind of touches into the debugging problem a little bit, but the whole vibe coding thing in general. Can modern infrastructure be that failsafe?
+
+369
+00:27:44.840 --> 00:28:10.380
+<v Richard Luna>The answer is yes. And the way you do it is you tie the log files together and then you can use AI to track what's happening step by step through your infrastructure. So tie your database logs, tie your switch, your stack logs, tie your firewall logs or everything and get as much granular granularity that you possibly can get on your logs.
+
+370
+00:28:10.380 --> 00:28:12.340
+<v Richard Luna>So you're going to have a ton of data, of course.
+
+371
+00:28:12.460 --> 00:28:18.260
+<v Richard Luna>But that is what AI is really good at, is now you release AI on all this data and say,
+
+372
+00:28:18.360 --> 00:28:19.080
+<v Richard Luna>tell me some trends.
+
+373
+00:28:19.320 --> 00:28:20.680
+<v Richard Luna>Tell me what you're looking at.
+
+374
+00:28:20.940 --> 00:28:22.540
+<v Richard Luna>Tell me about a user.
+
+375
+00:28:22.640 --> 00:28:23.520
+<v Richard Luna>You have a test user.
+
+376
+00:28:23.620 --> 00:28:27.560
+<v Richard Luna>Tell me what happened for this user through the journey through the system.
+
+377
+00:28:27.740 --> 00:28:32.700
+<v Richard Luna>And that will then give you an inclination of where the problem is.
+
+378
+00:28:32.920 --> 00:28:34.880
+<v Richard Luna>It won't tell you where the problem is.
+
+379
+00:28:35.000 --> 00:28:38.220
+<v Richard Luna>It'll indicate roughly where the issue is.
+
+380
+00:28:38.220 --> 00:28:56.180
+<v Richard Luna>And then you've got to go through and do the work to do the deep dive to really find where the issue is. And infrastructure, the biggest thing that is happening now is protecting against the soon-to-occur-en-masse AI attacks.
+
+381
+00:28:56.180 --> 00:29:04.140
+<v Richard Luna>hacks. Because how do you stop an AI that's got 10,000 agents attacking your systems?
+
+382
+00:29:04.860 --> 00:29:11.000
+<v Richard Luna>And one way you do it is you put barriers up inside the infrastructure and segmentation.
+
+383
+00:29:11.120 --> 00:29:17.580
+<v Richard Luna>Every time there's a change in a barrier, that's an edge, right? You can put alerts on,
+
+384
+00:29:17.640 --> 00:29:24.780
+<v Richard Luna>you can put monitoring, you can put AI on every edge. So put a series of edges in your systems and
+
+385
+00:29:26.180 --> 00:29:32.640
+<v Richard Luna>As you see events developing, you can shut things down until you get control over it.
+
+386
+00:29:33.120 --> 00:29:35.940
+<v Richard Luna>That's a lot of what we focus on now.
+
+387
+00:29:36.240 --> 00:29:39.320
+<v Richard Luna>That's where edge computing comes in because everything is an edge.
+
+388
+00:29:39.460 --> 00:29:40.080
+<v Noah Labhart>Yeah, solid.
+
+389
+00:29:40.340 --> 00:29:43.840
+<v Noah Labhart>I love what you guys are doing at Protected Harbor and it makes a lot of sense.
+
+390
+00:29:44.120 --> 00:29:51.060
+<v Noah Labhart>I think I got one more question kind of on design and long-term architecture and maintenance.
+
+391
+00:29:51.460 --> 00:29:55.340
+<v Noah Labhart>You and I both know security requires deliberate design and deep understanding.
+
+392
+00:29:56.180 --> 00:29:59.820
+<v Noah Labhart>And with people that are stepping into the vibe coding world, that's not necessarily
+
+393
+00:30:00.700 --> 00:30:02.700
+<v Noah Labhart>the pools they play in, right?
+
+394
+00:30:02.780 --> 00:30:03.280
+<v Richard Luna>Yeah,
+
+395
+00:30:03.040 --> 00:30:04.420
+<v Richard Luna>it's not the pools they play in.
+
+396
+00:30:04.500 --> 00:30:08.940
+<v Richard Luna>But those are the rules that we follow when fixing the code.
+
+397
+00:30:09.380 --> 00:30:09.900
+<v Noah Labhart>Exactly.
+
+398
+00:30:10.100 --> 00:30:15.420
+<v Noah Labhart>So moving forward, what sort of hybrid practices should teams adopt to get the speed of AI,
+
+399
+00:30:15.620 --> 00:30:20.340
+<v Noah Labhart>like the value and the power we can see from vibe coding and things of that nature, while
+
+400
+00:30:20.340 --> 00:30:22.820
+<v Noah Labhart>retaining human level security and maintainability?
+
+401
+00:30:23.760 --> 00:30:24.280
+<v Richard Luna>Modularization.
+
+402
+00:30:26.180 --> 00:30:29.220
+<v Richard Luna>what you're asking for on a modular level.
+
+403
+00:30:29.760 --> 00:30:31.640
+<v Richard Luna>Break up the app into segments,
+
+404
+00:30:31.800 --> 00:30:34.260
+<v Richard Luna>break it up into digestible components
+
+405
+00:30:34.260 --> 00:30:36.320
+<v Richard Luna>and vibe code the components.
+
+406
+00:30:36.580 --> 00:30:40.160
+<v Richard Luna>Don't try to design the whole system in place.
+
+407
+00:30:40.320 --> 00:30:40.820
+<v Noah Labhart>I
+
+408
+00:30:40.520 --> 00:30:42.240
+<v Noah Labhart>think that's a fantastic approach.
+
+409
+00:30:43.280 --> 00:30:46.440
+<v Noah Labhart>Richard, I really appreciate you coming back on the show today.
+
+410
+00:30:46.600 --> 00:30:49.260
+<v Noah Labhart>I think that vibe coding is incredibly powerful.
+
+411
+00:30:49.520 --> 00:30:52.580
+<v Noah Labhart>You and I both have illustrated a lot of the power,
+
+412
+00:30:52.640 --> 00:30:53.920
+<v Noah Labhart>but a lot of the quirks as well
+
+413
+00:30:53.920 --> 00:30:59.660
+<v Noah Labhart>that need to be understood so that it can be used and have that power harnessed.
+
+414
+00:30:59.720 --> 00:31:04.080
+<v Noah Labhart>There's ways to go about using it that you can build incredible things,
+
+415
+00:31:04.300 --> 00:31:09.680
+<v Noah Labhart>but also hold yourself accountable in the code that is being created by the agent that you're using.
+
+416
+00:31:09.720 --> 00:31:14.240
+<v Noah Labhart>Going back through it, sweeping through the code, making sure there's no clear text,
+
+417
+00:31:14.440 --> 00:31:17.840
+<v Noah Labhart>making sure that you have built it in such a way with security in mind,
+
+418
+00:31:17.880 --> 00:31:23.760
+<v Noah Labhart>but also using a partner like Protected Harbor to really set up your infrastructure with the right guardrails,
+
+419
+00:31:23.920 --> 00:31:28.480
+<v Noah Labhart>infrastructure with the right security and the right things in place so that people deploying
+
+420
+00:31:28.480 --> 00:31:34.600
+<v Noah Labhart>these types of applications can do so in a safe way into either a demo mode or into a production
+
+421
+00:31:34.600 --> 00:31:35.360
+<v Richard Luna>state. Yeah,
+
+422
+00:31:35.440 --> 00:31:41.240
+<v Richard Luna>we'd love to help vibe coders with their migration to true production stability and
+
+423
+00:31:41.240 --> 00:31:42.680
+<v Richard Luna>durability and performance.
+
+424
+00:31:43.060 --> 00:31:45.920
+<v Noah Labhart>Absolutely. Rich, thanks again for being on the show. Thank you, Noah.
+
+425
+00:31:47.780 --> 00:31:52.500
+<v Noah Labhart>As you can see, we've pulled back the curtain on vibe coding to uncover the serious risks
+
+426
+00:31:53.920 --> 00:32:00.300
+<v Noah Labhart>AI-driven dev, misleading syntactical correctness, mask deep security flaws, and AI agents with
+
+427
+00:32:00.300 --> 00:32:03.100
+<v Noah Labhart>excessive access pose risk to production systems.
+
+428
+00:32:03.400 --> 00:32:08.580
+<v Noah Labhart>The 2AM problem was quite illustrative to the fact that true system security and architecture
+
+429
+00:32:08.580 --> 00:32:12.820
+<v Noah Labhart>still require deliberate human oversight and smart guardrails.
+
+430
+00:32:13.940 --> 00:32:19.900
+<v Noah Labhart>If you'd like to learn more about Protected Harbor, go to protectedharbor.com slash Code Story.
+
+431
+00:32:19.900 --> 00:32:23.660
+<v Noah Labhart>That's ProtectedHarbor.com slash Code Story.
+
+432
+00:32:24.300 --> 00:32:26.060
+<v Noah Labhart>And thanks again for listening.
