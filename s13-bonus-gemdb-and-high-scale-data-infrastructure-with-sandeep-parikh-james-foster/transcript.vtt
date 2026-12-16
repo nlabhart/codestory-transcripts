@@ -1,0 +1,1767 @@
+WEBVTT
+
+NOTE S13 Bonus: GemDB and High-Scale Data Infrastructure with Sandeep Parikh & James Foster
+
+1
+00:00:00.000 --> 00:00:15.940
+<v James Foster>We started with building on top of our existing VM non-Python libraries such as the very popular NumPy and SciPy and many others interact with Python objects in memory or through a C API.
+
+2
+00:00:16.590 --> 00:00:23.720
+<v James Foster>These libraries are compiled. For them to work, we need to look like CPython.
+
+3
+00:00:23.720 --> 00:00:33.000
+<v James Foster>So we built a shim that supports much of the CPython API and sits between our VM and the external library.
+
+4
+00:00:33.440 --> 00:00:33.940
+<v Sandeep Parikh>For
+
+5
+00:00:33.920 --> 00:00:36.940
+<v Sandeep Parikh>us, GemDB Code is like the first step, right?
+
+6
+00:00:37.000 --> 00:00:40.540
+<v Sandeep Parikh>Bringing this sort of runtime and database together and then getting it in front of developers.
+
+7
+00:00:40.760 --> 00:00:42.940
+<v Sandeep Parikh>Our first plan was, let's get this out.
+
+8
+00:00:43.060 --> 00:00:49.180
+<v Sandeep Parikh>We launched this a few weeks back and we're seeing good feedback from existing customers and from potential new customers as well.
+
+9
+00:00:49.180 --> 00:00:56.560
+<v Sandeep Parikh>But we want to keep working on other enhancements, not just to the developer experience, but to the operator experience for the database software itself, right?
+
+10
+00:00:56.740 --> 00:01:05.900
+<v Sandeep Parikh>So we're actually also looking at like, what are the other integrations, our customers that we've helped our customers build in the past that we want to make first party and parts of our product.
+
+11
+00:01:06.020 --> 00:01:12.880
+<v Sandeep Parikh>We're also trying to honestly take a step back in some of these areas and look at some of the other innovations that we can weave into things.
+
+12
+00:01:13.240 --> 00:01:16.280
+<v Sandeep Parikh>My name is Sandeep Parikh. I'm the chief product officer.
+
+13
+00:01:16.280 --> 00:01:19.480
+<v James Foster>I'm James Foster. I'm VP of engineering.
+
+14
+00:01:19.860 --> 00:01:21.380
+<v Sandeep Parikh>And we are here from GemDB.
+
+15
+00:01:23.680 --> 00:01:31.860
+<v Noah Labhart>This is Code Story, a podcast bringing you interviews with tech visionaries, who share
+
+16
+00:01:33.660 --> 00:01:46.700
+<v Noah Labhart>what it takes to change an industry, who built the teams that have their back, who are the
+
+17
+00:01:46.700 --> 00:01:48.720
+<v Noah Labhart>keeping scalability top of mind.
+
+18
+00:01:48.920 --> 00:01:50.380
+<v Clip>All that infrastructure was a pain.
+
+19
+00:01:50.380 --> 00:01:51.760
+<v Clip>Yes, we've been fighting it as we grow.
+
+20
+00:01:51.960 --> 00:01:52.800
+<v Clip>Total waste of time.
+
+21
+00:01:53.060 --> 00:01:55.320
+<v Noah Labhart>The stories you don't read in the headlines.
+
+22
+00:01:55.780 --> 00:01:57.520
+<v Clip>It's not an easy thing to achieve, mind you.
+
+23
+00:01:57.540 --> 00:01:59.600
+<v Clip>Took it off the shelf and dusted it off and tried it again.
+
+24
+00:02:00.000 --> 00:02:03.340
+<v Noah Labhart>To ride the ups and downs of the startup life.
+
+25
+00:02:03.540 --> 00:02:05.060
+<v Clip>You need to really want it.
+
+26
+00:02:05.080 --> 00:02:06.440
+<v Clip>It's not just about technology.
+
+27
+00:02:06.560 --> 00:02:08.460
+<v Noah Labhart>All this and more on Code Story.
+
+28
+00:02:10.040 --> 00:02:11.340
+<v Noah Labhart>I'm your host, Noah Labhart.
+
+29
+00:02:11.780 --> 00:02:14.920
+<v Noah Labhart>And today, how Sandeep Parikh and James Foster
+
+30
+00:02:16.280 --> 00:02:21.240
+<v Noah Labhart>their company forward through data, persistence, and of course, AI agents.
+
+31
+00:02:26.560 --> 00:02:31.720
+<v Noah Labhart>Sandeep Parikh is based in San Diego, California. He's been married for 20 years with a teenage
+
+32
+00:02:31.720 --> 00:02:36.920
+<v Noah Labhart>child. Professionally, he's been early to the big things like big data startups, the cloud,
+
+33
+00:02:37.140 --> 00:02:42.020
+<v Noah Labhart>NoSQL, and agentic coding. His sweet spot professionally is explaining tech to people
+
+34
+00:02:42.020 --> 00:02:44.320
+<v Noah Labhart>and seeing the light bulb go off in their head.
+
+35
+00:02:44.500 --> 00:02:46.820
+<v Noah Labhart>But outside of tech, he enjoys baking and woodworking.
+
+36
+00:02:46.980 --> 00:02:50.240
+<v Noah Labhart>For the baking, he enjoys following a recipe to the letter.
+
+37
+00:02:50.440 --> 00:02:53.360
+<v Noah Labhart>While woodworking, he notes he tends to do woodworking
+
+38
+00:02:53.360 --> 00:02:56.120
+<v Noah Labhart>to build things to help him do more woodworking.
+
+39
+00:02:57.340 --> 00:02:59.580
+<v Noah Labhart>James Foster lives in Walla Walla, Washington,
+
+40
+00:02:59.800 --> 00:03:01.980
+<v Noah Labhart>married for 47 years with two children,
+
+41
+00:03:02.120 --> 00:03:03.040
+<v Noah Labhart>who are married as well,
+
+42
+00:03:03.180 --> 00:03:04.480
+<v Noah Labhart>giving James a couple of grandchildren.
+
+43
+00:03:04.880 --> 00:03:06.740
+<v Noah Labhart>He started into tech in high school,
+
+44
+00:03:06.820 --> 00:03:08.380
+<v Noah Labhart>learning Fortran with punch cards.
+
+45
+00:03:08.620 --> 00:03:09.800
+<v Noah Labhart>He's done a bunch of stuff,
+
+46
+00:03:09.800 --> 00:03:13.680
+<v Noah Labhart>has a pilot's license, a license to practice law, an MBA, and much more.
+
+47
+00:03:13.860 --> 00:03:18.360
+<v Noah Labhart>But ultimately, he kept being drawn back to computers and evening teaching as a professor.
+
+48
+00:03:19.680 --> 00:03:23.440
+<v Noah Labhart>James and Sandeep's current venture was actually formed in 1983.
+
+49
+00:03:23.940 --> 00:03:29.080
+<v Noah Labhart>Recently, Emergence acquired their company, which put them back into growth mode and digging
+
+50
+00:03:29.080 --> 00:03:32.880
+<v Noah Labhart>into the industry again through development, persistence, and of course, AI.
+
+51
+00:03:33.840 --> 00:03:34.720
+<v Noah Labhart>This
+
+52
+00:03:34.720 --> 00:03:37.100
+<v Noah Labhart>is the creation story of GemDB.
+
+53
+00:03:40.120 --> 00:03:47.800
+<v James Foster>The company was founded in 1983 and has gone through the naming and ownership transitions
+
+54
+00:03:48.080 --> 00:03:49.920
+<v James Foster>that are common in the industry.
+
+55
+00:03:50.200 --> 00:03:56.600
+<v James Foster>The product is an object database with a built-in runtime environment.
+
+56
+00:03:56.600 --> 00:04:03.140
+<v James Foster>Your program's objects live directly in the database with no translation layer.
+
+57
+00:04:03.780 --> 00:04:12.260
+<v James Foster>GemDB, the product, persists objects on disk in essentially the same format as they exist in memory.
+
+58
+00:04:12.540 --> 00:04:22.320
+<v James Foster>So this removes the impedance mismatch of object-to-relational or object-to-JSON libraries and is a powerful paradigm shift.
+
+59
+00:04:22.320 --> 00:04:29.340
+<v James Foster>The original GemDB runtime environment supported Smalltalk, and still does.
+
+60
+00:04:29.660 --> 00:04:39.580
+<v James Foster>Smalltalk is an early object-oriented language whose popularity was soon overshadowed by C++, Java, and other OO languages.
+
+61
+00:04:40.220 --> 00:04:50.660
+<v James Foster>Several large companies built applications using GemDB, including companies, financial institutions like JPMC,
+
+62
+00:04:52.320 --> 00:04:58.940
+<v James Foster>it as supporting the most complex OO application in the bank. I was introduced
+
+63
+00:04:58.940 --> 00:05:06.420
+<v James Foster>to GemDB in the late 1990s while building an electronic health record for
+
+64
+00:05:06.420 --> 00:05:11.580
+<v James Foster>Lutheran health systems in Fargo, North Dakota. The combination of a language
+
+65
+00:05:11.580 --> 00:05:18.020
+<v James Foster>runtime and an object database reminded me of MUMPS, a system from the early 70s
+
+66
+00:05:18.020 --> 00:05:19.660
+<v James Foster>that is still prevalent in healthcare.
+
+67
+00:05:20.420 --> 00:05:24.020
+<v James Foster>A few years later, I got the opportunity to join GemDB
+
+68
+00:05:24.020 --> 00:05:28.260
+<v James Foster>and work in testing, training, professional services.
+
+69
+00:05:28.560 --> 00:05:34.100
+<v James Foster>When our product and team were divested from VMware in 2013,
+
+70
+00:05:34.700 --> 00:05:37.540
+<v James Foster>I took the role of VP of Finance and Operations.
+
+71
+00:05:38.200 --> 00:05:41.320
+<v James Foster>Then, this year, when we were acquired by Emergence,
+
+72
+00:05:41.540 --> 00:05:46.240
+<v James Foster>I got to return to a primary focus on the software side of the business.
+
+73
+00:05:48.020 --> 00:05:55.480
+<v James Foster>I've wanted to bring this technology, an application runtime with built-in persistence to other languages.
+
+74
+00:05:58.420 --> 00:05:59.020
+<v Noah Labhart>Okay,
+
+75
+00:05:59.100 --> 00:06:04.100
+<v Noah Labhart>so let's move into what you would consider the MVP for GemDB.
+
+76
+00:06:04.340 --> 00:06:09.700
+<v Noah Labhart>And if it started in 83 and it's gone through revolutions and divestiture and purchases and things like that,
+
+77
+00:06:09.760 --> 00:06:11.160
+<v Noah Labhart>there's a lot of history there.
+
+78
+00:06:11.280 --> 00:06:16.420
+<v Noah Labhart>But what would you guys consider the MVP for GemDB, the first version of what was built?
+
+79
+00:06:18.020 --> 00:06:21.480
+<v Noah Labhart>about how long it took to build and what sort of tools were used to bring it to
+
+80
+00:06:21.480 --> 00:06:24.720
+<v Noah Labhart>life and I think that question would go so many different directions given the
+
+81
+00:06:24.720 --> 00:06:26.400
+<v Noah Labhart>history of the company. I'm curious what you have to say.
+
+82
+00:06:27.820 --> 00:06:33.600
+<v James Foster>Although the company's been around for 40 years or more, I've only been with the
+
+83
+00:06:33.600 --> 00:06:39.580
+<v James Foster>company for about 20 years and so I can't speak to too much of the early
+
+84
+00:06:39.580 --> 00:06:47.620
+<v James Foster>time with that. What's been our recent project, however, is building support for
+
+85
+00:06:48.020 --> 00:06:54.340
+<v James Foster>languages. For several years, I toyed off and on with a proof of concept that ran Python
+
+86
+00:06:54.730 --> 00:07:01.180
+<v James Foster>on the existing GemDB virtual machine. About a year ago, with the advent of agentic coding
+
+87
+00:07:01.180 --> 00:07:07.960
+<v James Foster>and support from Emergence, this background hobby became an official project. So in that
+
+88
+00:07:07.960 --> 00:07:14.160
+<v James Foster>time working with Claude and a couple full-time engineers, we've gone from a toy to a public
+
+89
+00:07:14.160 --> 00:07:22.480
+<v James Foster>like beta that people can try on their own machines. So now you can run Python with persistence
+
+90
+00:07:23.120 --> 00:07:30.980
+<v James Foster>in a combined database and runtime environment. So that's what we're viewing as the MVP of the
+
+91
+00:07:30.980 --> 00:07:32.680
+<v James Foster>next product.
+
+92
+00:07:33.400 --> 00:07:37.460
+<v Sandeep Parikh>To James's point, we've had this existing tech for years. And I think what we
+
+93
+00:07:37.460 --> 00:07:41.180
+<v Sandeep Parikh>were trying to do this year was with this acquisition by Emergence and almost putting
+
+94
+00:07:41.180 --> 00:07:47.560
+<v Sandeep Parikh>us back into growth mode was, how do we bring this technology to other, to new developers, right, who
+
+95
+00:07:47.560 --> 00:07:53.200
+<v Sandeep Parikh>could benefit from it? I think this notion of, hey, what if we take a very popular language like Python,
+
+96
+00:07:53.200 --> 00:07:56.980
+<v Sandeep Parikh>right, it's got object oriented, it's got all the things that would work really well and map really
+
+97
+00:07:56.980 --> 00:08:01.720
+<v Sandeep Parikh>well to what we've already done with Smalltalk, what if we could give people a built-in persistence
+
+98
+00:08:01.720 --> 00:08:07.660
+<v Sandeep Parikh>mechanism to the way they run their code? I think that that was the real kind of like the core
+
+99
+00:08:07.660 --> 00:08:11.820
+<v Sandeep Parikh>of the idea. And so our first sort of approach with this is a VS Code extension called GemDB
+
+100
+00:08:11.820 --> 00:08:16.900
+<v Sandeep Parikh>Code. So we bring the persistence layer, the database, and the Python runtime together in
+
+101
+00:08:16.900 --> 00:08:19.260
+<v Sandeep Parikh>one place. And that's where we're starting out right now.
+
+102
+00:08:20.480 --> 00:08:22.220
+<v Noah Labhart>With that starting point and with what
+
+103
+00:08:22.220 --> 00:08:26.560
+<v Noah Labhart>you're building, I'm curious about hard decisions you had to make. And these hard decisions when
+
+104
+00:08:26.560 --> 00:08:31.240
+<v Noah Labhart>you're building something earlier and focusing in on the first version or many first versions
+
+105
+00:08:31.240 --> 00:08:35.120
+<v Noah Labhart>and iterations of a product, you got to make those tough calls. And that could be around how you
+
+106
+00:08:35.120 --> 00:08:39.360
+<v Noah Labhart>you approach the architecture, how you get it done, how you go to market, how do you
+
+107
+00:08:39.360 --> 00:08:40.680
+<v Noah Labhart>limit your focus?
+
+108
+00:08:40.840 --> 00:08:45.840
+<v Noah Labhart>I'm curious about maybe a handful of those that you had to make and how you cope with
+
+109
+00:08:45.840 --> 00:08:46.340
+<v Noah Labhart>the decisions.
+
+110
+00:08:46.840 --> 00:08:54.800
+<v James Foster>One early decision, which we could still revisit, was whether to run Python directly on our
+
+111
+00:08:54.800 --> 00:09:02.220
+<v James Foster>existing VM or to add transparent persistence to the existing CPython.
+
+112
+00:09:02.220 --> 00:09:06.420
+<v James Foster>We started with building on top of our existing VM.
+
+113
+00:09:06.700 --> 00:09:15.660
+<v James Foster>A challenge for that is non-Python libraries, such as the very popular NumPy and SciPy and many others,
+
+114
+00:09:16.200 --> 00:09:21.240
+<v James Foster>interact with Python objects in memory or through a C API.
+
+115
+00:09:21.340 --> 00:09:27.600
+<v James Foster>In fact, these libraries for Python are not written in Python, but are compiled.
+
+116
+00:09:27.600 --> 00:09:34.320
+<v James Foster>And so for them to work, we need to look like CPython to them.
+
+117
+00:09:34.520 --> 00:09:39.000
+<v James Foster>So we built a shim that supports much of the CPython API
+
+118
+00:09:39.600 --> 00:09:43.860
+<v James Foster>and sits between our VM and the external library.
+
+119
+00:09:44.220 --> 00:09:47.160
+<v James Foster>It's not complete, and some complexities remain,
+
+120
+00:09:47.540 --> 00:09:52.220
+<v James Foster>such as different garbage collection models and different memory layouts for objects.
+
+121
+00:09:52.220 --> 00:10:01.400
+<v James Foster>But as we do all of this, we're following Kent Beck's admonition, make it work, make it right, make it fast.
+
+122
+00:10:01.780 --> 00:10:03.960
+<v James Foster>So first, just make it work.
+
+123
+00:10:04.180 --> 00:10:06.520
+<v James Foster>Then refactor to make it right.
+
+124
+00:10:06.740 --> 00:10:12.860
+<v James Foster>And only make fast once you find you can measure a performance problem.
+
+125
+00:10:13.220 --> 00:10:19.000
+<v James Foster>We're still in the first stage, but we have thousands of automated tests that validate every pull request.
+
+126
+00:10:19.000 --> 00:10:23.660
+<v James Foster>So the make it work part is where we're focusing.
+
+127
+00:10:26.360 --> 00:10:29.040
+<v Noah Labhart>So then with the make it work part,
+
+128
+00:10:29.280 --> 00:10:33.840
+<v Noah Labhart>it's early days with that. And I think that makes sense in the stage you're in. I'm curious about
+
+129
+00:10:33.840 --> 00:10:39.440
+<v Noah Labhart>how you're going to progress and mature it, how you're going to decide how best to make it work.
+
+130
+00:10:39.560 --> 00:10:42.240
+<v Noah Labhart>And to wrap in a box a little bit, what I'm looking for is how do you build your roadmap?
+
+131
+00:10:42.380 --> 00:10:47.040
+<v Noah Labhart>How do you go about deciding that, okay, this is the next most important thing to build or to
+
+132
+00:10:49.000 --> 00:10:51.320
+<v Sandeep Parikh>I think that's some of the hardest part, right?
+
+133
+00:10:51.380 --> 00:10:53.180
+<v Sandeep Parikh>When you're trying to do new stuff like this.
+
+134
+00:10:53.280 --> 00:10:56.740
+<v Sandeep Parikh>For us, GemDB Code is like the first step, right?
+
+135
+00:10:56.780 --> 00:10:58.660
+<v Sandeep Parikh>Bringing this sort of runtime and database together
+
+136
+00:10:58.660 --> 00:11:00.320
+<v Sandeep Parikh>and then getting it in front of developers.
+
+137
+00:11:00.700 --> 00:11:02.820
+<v Sandeep Parikh>Our first plan was, let's get this out.
+
+138
+00:11:02.960 --> 00:11:04.460
+<v Sandeep Parikh>We launched this a few weeks back
+
+139
+00:11:04.460 --> 00:11:07.360
+<v Sandeep Parikh>and we're seeing good feedback from existing customers
+
+140
+00:11:07.360 --> 00:11:09.060
+<v Sandeep Parikh>and from potential new customers as well.
+
+141
+00:11:09.220 --> 00:11:10.880
+<v Sandeep Parikh>We've been really kind of laser focused
+
+142
+00:11:10.880 --> 00:11:12.540
+<v Sandeep Parikh>to start out here with like,
+
+143
+00:11:12.620 --> 00:11:15.180
+<v Sandeep Parikh>how do we build a smooth and very frictionless
+
+144
+00:11:15.180 --> 00:11:16.140
+<v Sandeep Parikh>kind of developer experience?
+
+145
+00:11:16.460 --> 00:11:18.380
+<v Sandeep Parikh>And we're going to keep pushing on that front
+
+146
+00:11:19.000 --> 00:11:20.540
+<v Sandeep Parikh>kind of learn more from folks using it,
+
+147
+00:11:20.600 --> 00:11:23.540
+<v Sandeep Parikh>particularly like in what James was saying earlier with,
+
+148
+00:11:23.660 --> 00:11:25.580
+<v Sandeep Parikh>how do we make sure we get the right mix
+
+149
+00:11:25.580 --> 00:11:29.300
+<v Sandeep Parikh>of all of the CPython support that we need, right?
+
+150
+00:11:29.380 --> 00:11:30.500
+<v Sandeep Parikh>To make it a fully feature,
+
+151
+00:11:30.640 --> 00:11:32.940
+<v Sandeep Parikh>as much of a fully featured Python environment as possible.
+
+152
+00:11:33.400 --> 00:11:35.880
+<v Sandeep Parikh>But we want to keep working on other enhancements,
+
+153
+00:11:35.900 --> 00:11:37.400
+<v Sandeep Parikh>not just to the developer experience,
+
+154
+00:11:37.560 --> 00:11:38.760
+<v Sandeep Parikh>but to the operator experience
+
+155
+00:11:38.760 --> 00:11:40.600
+<v Sandeep Parikh>for the database software itself, right?
+
+156
+00:11:40.820 --> 00:11:42.680
+<v Sandeep Parikh>So we're actually also looking at like,
+
+157
+00:11:42.800 --> 00:11:44.900
+<v Sandeep Parikh>what are the other integrations our customers,
+
+158
+00:11:45.060 --> 00:11:46.880
+<v Sandeep Parikh>that we've helped our customers build in the past
+
+159
+00:11:46.880 --> 00:11:49.940
+<v Sandeep Parikh>that we want to make first-party parts of our product.
+
+160
+00:11:50.140 --> 00:11:52.500
+<v Sandeep Parikh>So that's probably another one of the areas too.
+
+161
+00:11:52.640 --> 00:11:56.100
+<v Sandeep Parikh>And then we're also trying to honestly take a step back
+
+162
+00:11:56.100 --> 00:11:58.460
+<v Sandeep Parikh>in some of these areas and look at some of the other innovations
+
+163
+00:11:58.460 --> 00:11:59.960
+<v Sandeep Parikh>that we can weave into things.
+
+164
+00:12:00.100 --> 00:12:01.860
+<v Sandeep Parikh>One of them is observability, right?
+
+165
+00:12:01.920 --> 00:12:04.420
+<v Sandeep Parikh>Think beyond monitoring and logging and that stuff,
+
+166
+00:12:04.540 --> 00:12:06.880
+<v Sandeep Parikh>but tracing is a great example of a tool
+
+167
+00:12:06.880 --> 00:12:08.480
+<v Sandeep Parikh>where you're trying to use tracing to figure out,
+
+168
+00:12:08.540 --> 00:12:10.880
+<v Sandeep Parikh>hey, where are the performance bottlenecks in my code and whatnot?
+
+169
+00:12:11.180 --> 00:12:13.420
+<v Sandeep Parikh>When you trace a request through your application server,
+
+170
+00:12:13.600 --> 00:12:14.900
+<v Sandeep Parikh>you see where it ends and you're like,
+
+171
+00:12:17.060 --> 00:12:18.800
+<v Sandeep Parikh>database, run a query, what have you.
+
+172
+00:12:19.000 --> 00:12:25.640
+<v Sandeep Parikh>For us, because the runtime and the persistence layer are in the same sort of box, that observability
+
+173
+00:12:25.640 --> 00:12:27.920
+<v Sandeep Parikh>capability starts to get a little bit more interesting, right?
+
+174
+00:12:28.040 --> 00:12:31.680
+<v Sandeep Parikh>Now you could suddenly say, all right, I can trace that request that came into my application
+
+175
+00:12:31.680 --> 00:12:36.040
+<v Sandeep Parikh>all the way down to the disk or the VM that it's running on or the underlying hardware
+
+176
+00:12:36.400 --> 00:12:39.060
+<v Sandeep Parikh>because of that, the software is all tightly coupled there.
+
+177
+00:12:39.220 --> 00:12:42.100
+<v Sandeep Parikh>So that's some of the stuff we're starting to look into is what are the interesting things
+
+178
+00:12:42.100 --> 00:12:46.380
+<v Sandeep Parikh>we could start to expose to make this sort of a more interesting sort of lifestyle approach.
+
+179
+00:12:46.880 --> 00:12:51.860
+<v Sandeep Parikh>Same thing is true for DevOps as well, with you would deliver code to your application server,
+
+180
+00:12:51.860 --> 00:12:57.140
+<v Sandeep Parikh>but in one way, however you deploy things with Docker containers or otherwise, what if that
+
+181
+00:12:57.140 --> 00:13:01.360
+<v Sandeep Parikh>deployment model looked a little bit different? What if we could add things like this word we're
+
+182
+00:13:01.360 --> 00:13:07.100
+<v Sandeep Parikh>gonna, you'll hear us say it a few times, this notion of durability to your runtime, right? What
+
+183
+00:13:07.100 --> 00:13:11.700
+<v Sandeep Parikh>does that, what does durability mean like when you take into account sort of DevOps work or even some
+
+184
+00:13:11.700 --> 00:13:12.680
+<v Sandeep Parikh>some of the observability work.
+
+185
+00:13:13.040 --> 00:13:15.200
+<v Sandeep Parikh>And at a high level for us, it's like,
+
+186
+00:13:15.740 --> 00:13:19.140
+<v Sandeep Parikh>what if you have a distributed transactional memory thing
+
+187
+00:13:19.760 --> 00:13:21.640
+<v Sandeep Parikh>underlying all of your code, right?
+
+188
+00:13:21.720 --> 00:13:24.080
+<v Sandeep Parikh>How would you evolve your kind of application approach?
+
+189
+00:13:24.240 --> 00:13:26.500
+<v Sandeep Parikh>So that's where the vision stuff is happening.
+
+190
+00:13:26.600 --> 00:13:28.900
+<v Sandeep Parikh>And then the hard part for us is we got to say no
+
+191
+00:13:28.900 --> 00:13:30.540
+<v Sandeep Parikh>and keep focused.
+
+192
+00:13:30.640 --> 00:13:34.320
+<v Sandeep Parikh>So we're definitely balancing the long-term vision things
+
+193
+00:13:34.320 --> 00:13:37.100
+<v Sandeep Parikh>that we want to bring in with what people are asking us for
+
+194
+00:13:37.100 --> 00:13:39.180
+<v Sandeep Parikh>and what we know based on where the market's going
+
+195
+00:13:39.180 --> 00:13:41.340
+<v Sandeep Parikh>from our own lessons learned in enterprise software.
+
+196
+00:13:41.700 --> 00:13:47.700
+<v Sandeep Parikh>And honestly, each of our own experiences with agentic coding tools, because we're seeing such a different change in the way people work now.
+
+197
+00:13:47.840 --> 00:13:51.960
+<v Sandeep Parikh>So we're trying to meet them where we think they are right now and then where they're headed.
+
+198
+00:13:52.220 --> 00:13:54.280
+<v Sandeep Parikh>And that's how we're trying to prioritize our product program.
+
+199
+00:13:54.400 --> 00:13:57.240
+<v Sandeep Parikh>So it's a bit of a mix of some experience and some learning and listening.
+
+200
+00:13:59.660 --> 00:14:05.020
+<v Noah Labhart>OK, to go about this, this adventure, you've got to have the right people at the helm.
+
+201
+00:14:05.240 --> 00:14:07.920
+<v Noah Labhart>I'm curious about how you go about building your teams.
+
+202
+00:14:07.920 --> 00:14:12.000
+<v Noah Labhart>What do you look for in those people to indicate that they are the winning horses to join you?
+
+203
+00:14:13.600 --> 00:14:19.540
+<v James Foster>For the Python project, we looked for people who caught the vision of a runtime environment
+
+204
+00:14:19.900 --> 00:14:26.860
+<v James Foster>with built-in persistence, and then had a background in multiple languages and an understanding
+
+205
+00:14:26.860 --> 00:14:27.800
+<v James Foster>of compilers.
+
+206
+00:14:28.280 --> 00:14:34.360
+<v James Foster>Two of our new hires working on the Python project were selected based on that.
+
+207
+00:14:34.360 --> 00:14:41.440
+<v James Foster>More broadly, we had about a dozen engineers on the core product, testing and infrastructure
+
+208
+00:14:41.440 --> 00:14:48.340
+<v James Foster>at the beginning of the year, and based on the Emergence acquisition, we're now up to
+
+209
+00:14:48.340 --> 00:14:48.840
+<v James Foster>18.
+
+210
+00:14:49.020 --> 00:14:55.620
+<v James Foster>The new hires range from entry-level college graduate to senior people with expertise in
+
+211
+00:14:55.620 --> 00:14:59.200
+<v James Foster>in VMs, observability, testing, documentation,
+
+212
+00:15:00.260 --> 00:15:05.980
+<v James Foster>and several of them are slated as succession planning
+
+213
+00:15:06.320 --> 00:15:08.420
+<v James Foster>for our long-term engineers.
+
+214
+00:15:12.320 --> 00:15:13.760
+<v Noah Labhart>I'm curious about scale,
+
+215
+00:15:13.900 --> 00:15:16.280
+<v Noah Labhart>and where does scale come into play here, right?
+
+216
+00:15:16.320 --> 00:15:18.280
+<v Noah Labhart>And scale can be technology, can be people,
+
+217
+00:15:18.420 --> 00:15:21.000
+<v Noah Labhart>can be even approach and growth and all those things.
+
+218
+00:15:21.000 --> 00:15:27.920
+<v Noah Labhart>I'm curious, at the early stages of this current venture, how has scale thought about and approached?
+
+219
+00:15:28.260 --> 00:15:32.900
+<v Noah Labhart>And also, have there been interesting areas where you've had to fight scale as you've grown?
+
+220
+00:15:34.140 --> 00:15:38.340
+<v Sandeep Parikh>GemDB has been in production for a few decades now.
+
+221
+00:15:38.560 --> 00:15:46.480
+<v Sandeep Parikh>And we, along with our customers, really have, I think we've been able to have really complex and scalable deployments of the database itself, right?
+
+222
+00:15:46.520 --> 00:15:47.940
+<v Sandeep Parikh>The runtime and the persistence layer.
+
+223
+00:15:47.940 --> 00:15:58.240
+<v Sandeep Parikh>So for us, I think now, as we look at this year and the kind of growth mode we're back into, I think our scale challenge is really now rooted in how do we scale our products?
+
+224
+00:15:58.440 --> 00:15:59.200
+<v Sandeep Parikh>How do we go to market?
+
+225
+00:15:59.640 --> 00:16:04.860
+<v Sandeep Parikh>And how do we scale the team to match our vision for this sort of marriage of code and persistence?
+
+226
+00:16:05.220 --> 00:16:05.720
+<v Sandeep Parikh>Right.
+
+227
+00:16:05.700 --> 00:16:09.180
+<v Sandeep Parikh>And I think there are several different ways we want to try to bring that to market.
+
+228
+00:16:09.380 --> 00:16:15.240
+<v Sandeep Parikh>But the lesson we're learning and that I'm constantly reminding myself regularly is we can't do it all immediately.
+
+229
+00:16:15.440 --> 00:16:15.940
+<v Sandeep Parikh>Right.
+
+230
+00:16:15.880 --> 00:16:20.840
+<v Sandeep Parikh>We've got to be very deliberate and scale our approach in a careful and managed manner.
+
+231
+00:16:21.440 --> 00:16:26.100
+<v Sandeep Parikh>We don't want to be overburdening people with a lot of change and a lot of being reactive.
+
+232
+00:16:26.280 --> 00:16:31.440
+<v Sandeep Parikh>We want to be a little bit more careful and proactive and methodical about what we want to build.
+
+233
+00:16:31.740 --> 00:16:37.500
+<v Sandeep Parikh>And to be frank with you, this is a challenge that I've learned over there and I've seen and I've learned how to manage over the course of my career.
+
+234
+00:16:38.000 --> 00:16:45.120
+<v Sandeep Parikh>In different roles I've had, it's when you're trying to address a customer sort of business or technical problem, you're always trying to say yes, right?
+
+235
+00:16:45.880 --> 00:16:46.380
+<v Sandeep Parikh>We can fix it.
+
+236
+00:16:46.420 --> 00:16:48.500
+<v Sandeep Parikh>Yes, we can solve it and go on and on there.
+
+237
+00:16:48.860 --> 00:16:53.680
+<v Sandeep Parikh>But I think when you're building products and experiences and even a team, you've got
+
+238
+00:16:53.680 --> 00:16:55.640
+<v Sandeep Parikh>to flip the script on a little bit, right?
+
+239
+00:16:55.700 --> 00:16:57.200
+<v Sandeep Parikh>And be comfortable saying no first.
+
+240
+00:16:57.520 --> 00:17:02.740
+<v Sandeep Parikh>You want to have the evidence, the data and a really clear understanding of the market
+
+241
+00:17:02.740 --> 00:17:05.680
+<v Sandeep Parikh>before you're committing to building features and functionality.
+
+242
+00:17:05.900 --> 00:17:11.240
+<v Sandeep Parikh>So we definitely want to scale what we're delivering, but we want to do it in a careful
+
+243
+00:17:11.240 --> 00:17:12.160
+<v Sandeep Parikh>and managed way.
+
+244
+00:17:12.160 --> 00:17:15.660
+<v Sandeep Parikh>because I think every time we ship a new thing or a new feature, a new capability,
+
+245
+00:17:16.260 --> 00:17:20.480
+<v Sandeep Parikh>and I think, by the way, this is very closely mirroring what we're seeing with agentic coding,
+
+246
+00:17:20.640 --> 00:17:27.400
+<v Sandeep Parikh>right? Building new things is not the hard part. It's operating them, running them at scale,
+
+247
+00:17:28.160 --> 00:17:32.000
+<v Sandeep Parikh>maintaining them, and the burden that kind of comes from that, the operational responsibility.
+
+248
+00:17:32.760 --> 00:17:37.200
+<v Sandeep Parikh>That's the stuff we want to do carefully. And that same thing applies to overhiring too many
+
+249
+00:17:37.200 --> 00:17:41.380
+<v Sandeep Parikh>people or trying to take on too many projects at once. Starting the effort is easy, but keeping
+
+250
+00:17:42.160 --> 00:17:45.040
+<v Sandeep Parikh>in a sustainable way, we want to do that very carefully.
+
+251
+00:17:47.940 --> 00:17:54.280
+<v Noah Labhart>So as you step out on the balcony and you look across what you've built thus far with
+
+252
+00:17:54.280 --> 00:17:55.680
+<v Noah Labhart>GemDB, what are you most proud of?
+
+253
+00:17:56.800 --> 00:17:59.440
+<v Sandeep Parikh>My history at GemDB is relatively short.
+
+254
+00:17:59.540 --> 00:18:01.320
+<v Sandeep Parikh>It's only been a few months for me since I've joined.
+
+255
+00:18:01.440 --> 00:18:05.600
+<v Sandeep Parikh>So I would look at that and say, maybe map that across the course of my career.
+
+256
+00:18:05.720 --> 00:18:10.200
+<v Sandeep Parikh>And I will happily say the teams that I've built and the connections I've made over the
+
+257
+00:18:12.160 --> 00:18:16.320
+<v Sandeep Parikh>out, no questions about it. That's what I'm most proud of. There are folks I've worked with 10 or
+
+258
+00:18:16.320 --> 00:18:21.340
+<v Sandeep Parikh>15 years ago that I still talk to regularly. There are folks that I've hired and mentored over the
+
+259
+00:18:21.340 --> 00:18:24.960
+<v Sandeep Parikh>years, and I still try to support them to this day. We touch base and we connect like every
+
+260
+00:18:24.960 --> 00:18:28.520
+<v Sandeep Parikh>couple of months and just check in with each other. And I think for me personally, like more
+
+261
+00:18:28.520 --> 00:18:33.340
+<v Sandeep Parikh>than any technology thing I've ever built or done, I think that's where I want my lasting impact to
+
+262
+00:18:33.340 --> 00:18:36.460
+<v Sandeep Parikh>be felt is with the people that I've gotten a chance to work with and collaborate with.
+
+263
+00:18:37.600 --> 00:18:43.320
+<v James Foster>I'm proud that a technology my colleagues and I have worked on for decades turned out to be
+
+264
+00:18:43.320 --> 00:18:49.660
+<v James Foster>well-suited to the agentic era. There's a buzz around durable code, durable execution,
+
+265
+00:18:50.040 --> 00:18:57.060
+<v James Foster>which I think reflects a growing recognition that there's a cost to keeping data external to code.
+
+266
+00:18:57.420 --> 00:19:05.700
+<v James Foster>Today, as AI has helped increase the production of code, a new bottleneck is coordinating that
+
+267
+00:19:06.460 --> 00:19:10.540
+<v James Foster>an external database or data schema.
+
+268
+00:19:10.920 --> 00:19:15.260
+<v James Foster>And GemDB addresses that by keeping the code and data together.
+
+269
+00:19:18.880 --> 00:19:21.380
+<v Noah Labhart>So let's flip the script a little bit.
+
+270
+00:19:21.440 --> 00:19:25.680
+<v Noah Labhart>Tell me about a mistake you made and how you and your team members responded to it.
+
+271
+00:19:26.220 --> 00:19:33.040
+<v James Foster>Our first implementation was a transpiler that converted Python to Smalltalk and then
+
+272
+00:19:33.040 --> 00:19:37.920
+<v James Foster>then let the existing system translate the Smalltalk to the bytecodes.
+
+273
+00:19:38.260 --> 00:19:44.780
+<v James Foster>That was a reasonable start for proof of concept, but made errors hard to report because the
+
+274
+00:19:44.780 --> 00:19:49.000
+<v James Foster>VM viewed all the code as being Smalltalk source.
+
+275
+00:19:49.800 --> 00:19:57.400
+<v James Foster>So now we compile the Python to an internal representation of the bytecodes, which lets
+
+276
+00:19:57.400 --> 00:20:02.000
+<v James Foster>the VM map back to the Python source and makes debugging much easier.
+
+277
+00:20:03.040 --> 00:20:11.000
+<v James Foster>was that a proof-of-concept shortcut can quietly tax debuggability. But this is along the lines of
+
+278
+00:20:11.000 --> 00:20:18.840
+<v James Foster>make it work, make it right, make it fast, where getting it to work but then making it right was
+
+279
+00:20:18.840 --> 00:20:20.000
+<v James Foster>the refinement.
+
+280
+00:20:24.800 --> 00:20:29.660
+<v Noah Labhart>Now I'm curious about the future for GemDB. I understand where we're at and how
+
+281
+00:20:29.660 --> 00:20:34.060
+<v Noah Labhart>you are crafting where you're going, but I'm curious about a bit more about where you're
+
+282
+00:20:34.060 --> 00:20:39.980
+<v Noah Labhart>going. AI is taking over, right? The industry is moving very fast in that sort of realm.
+
+283
+00:20:40.100 --> 00:20:44.920
+<v Noah Labhart>going. AI is taking over, right? The industry is moving very fast in that sort of realm.
+
+284
+00:20:44.920 --> 00:20:45.420
+<v Noah Labhart>And I'm curious what the future looks like for GemDB, the product, the company and the
+
+285
+00:20:45.720 --> 00:20:46.220
+<v Noah Labhart>Yeah.
+
+286
+00:20:46.320 --> 00:20:51.320
+<v Sandeep Parikh>I'm going back to your scale question. I have to remember, I have to rein it in and
+
+287
+00:20:51.320 --> 00:20:55.900
+<v Sandeep Parikh>be again, deliberate methodical. But I will say like, there are a lot of big things happening
+
+288
+00:20:55.900 --> 00:20:57.400
+<v Sandeep Parikh>for us in 2027, right?
+
+289
+00:20:57.460 --> 00:20:58.380
+<v Sandeep Parikh>Or the next several months.
+
+290
+00:20:58.540 --> 00:21:00.460
+<v Sandeep Parikh>First and foremost, we want to get this technology
+
+291
+00:21:00.460 --> 00:21:02.720
+<v Sandeep Parikh>in front of as many people as possible.
+
+292
+00:21:02.960 --> 00:21:04.500
+<v Sandeep Parikh>We want to make sure the experience, again,
+
+293
+00:21:04.600 --> 00:21:07.480
+<v Sandeep Parikh>is as smooth and as frictionless as much as possible.
+
+294
+00:21:07.700 --> 00:21:10.140
+<v Sandeep Parikh>I think a lot of that, I spent years at MongoDB
+
+295
+00:21:10.140 --> 00:21:11.880
+<v Sandeep Parikh>in its early days, and that was one of the things
+
+296
+00:21:11.880 --> 00:21:14.220
+<v Sandeep Parikh>we did right there was really focused on,
+
+297
+00:21:14.300 --> 00:21:16.020
+<v Sandeep Parikh>how do we put something in front of somebody
+
+298
+00:21:16.020 --> 00:21:18.680
+<v Sandeep Parikh>in a super easy and smooth experience
+
+299
+00:21:18.680 --> 00:21:20.100
+<v Sandeep Parikh>and let them get that value,
+
+300
+00:21:20.160 --> 00:21:22.560
+<v Sandeep Parikh>feel something exciting really quickly.
+
+301
+00:21:22.680 --> 00:21:23.940
+<v Sandeep Parikh>So we want to really hit on that.
+
+302
+00:21:26.080 --> 00:21:28.740
+<v Sandeep Parikh>supporting like all of this agentic coding approach, right?
+
+303
+00:21:29.100 --> 00:21:32.080
+<v Sandeep Parikh>So with our developer experience and with GemDB broadly,
+
+304
+00:21:32.360 --> 00:21:37.600
+<v Sandeep Parikh>when you use our approach, you're not writing your data,
+
+305
+00:21:37.680 --> 00:21:41.480
+<v Sandeep Parikh>you're not persisting your data in rows and tables and columns and things like that.
+
+306
+00:21:41.580 --> 00:21:43.420
+<v Sandeep Parikh>You're persisting the objects as the way they are.
+
+307
+00:21:43.660 --> 00:21:46.760
+<v Sandeep Parikh>So when you want to add new features or refactor or things like that,
+
+308
+00:21:46.780 --> 00:21:47.800
+<v Sandeep Parikh>when you're changing your data model,
+
+309
+00:21:48.020 --> 00:21:50.940
+<v Sandeep Parikh>it's just a matter of making the code change and then committing that change.
+
+310
+00:21:51.080 --> 00:21:51.580
+<v Sandeep Parikh>That's it.
+
+311
+00:21:51.440 --> 00:21:55.640
+<v Sandeep Parikh>There is no sort of like other DBA step or op step that has to take off.
+
+312
+00:21:55.900 --> 00:22:03.800
+<v Sandeep Parikh>So we want to make sure that we first and foremost kind of highlight that experience because I think it supports the velocity of change we're seeing really well.
+
+313
+00:22:04.000 --> 00:22:12.880
+<v Sandeep Parikh>And then I mentioned this earlier, but I think the next part of that is like, how do we bring that same approach into the DevOps part of the cycle and into the operator part of the cycle?
+
+314
+00:22:12.960 --> 00:22:17.280
+<v Sandeep Parikh>For us, like those are the feature areas we're really investing in over the next year.
+
+315
+00:22:17.280 --> 00:22:26.460
+<v Sandeep Parikh>But we also know that getting GemDB deployed in a big, scalable, supported, operationally efficient manner is also a big responsibility.
+
+316
+00:22:26.740 --> 00:22:29.380
+<v Sandeep Parikh>So we want to make that a much easier task as well.
+
+317
+00:22:29.460 --> 00:22:33.640
+<v Sandeep Parikh>So we're going to be bringing GemDB Cloud to teams through next year at some point.
+
+318
+00:22:33.780 --> 00:22:35.720
+<v Sandeep Parikh>That's something we want to do for the first half of the year.
+
+319
+00:22:35.920 --> 00:22:38.240
+<v Sandeep Parikh>Don't hold me to that exactly, but that's our target.
+
+320
+00:22:38.420 --> 00:22:41.420
+<v Sandeep Parikh>But database software is, it's always big.
+
+321
+00:22:41.520 --> 00:22:42.120
+<v Sandeep Parikh>It's complicated.
+
+322
+00:22:42.280 --> 00:22:43.640
+<v Sandeep Parikh>It takes a lot of effort to run.
+
+323
+00:22:43.640 --> 00:22:46.500
+<v Sandeep Parikh>on where we can start to take some of that pain out,
+
+324
+00:22:46.580 --> 00:22:47.720
+<v Sandeep Parikh>we wanna start doing.
+
+325
+00:22:47.980 --> 00:22:49.740
+<v Sandeep Parikh>And then the other aspect of this too is,
+
+326
+00:22:50.170 --> 00:22:52.600
+<v Sandeep Parikh>how do we bring the other
+
+327
+00:22:52.990 --> 00:22:54.880
+<v Sandeep Parikh>really popular application platforms
+
+328
+00:22:54.880 --> 00:22:56.900
+<v Sandeep Parikh>and make them first class citizens for us?
+
+329
+00:22:57.060 --> 00:23:00.680
+<v Sandeep Parikh>So things like Replit and Lovable and Vercel,
+
+330
+00:23:00.860 --> 00:23:02.920
+<v Sandeep Parikh>we wanna make sure that those applications
+
+331
+00:23:02.920 --> 00:23:04.240
+<v Sandeep Parikh>could also be running.
+
+332
+00:23:04.700 --> 00:23:07.280
+<v Sandeep Parikh>Through running right on top of GemDB with that approach,
+
+333
+00:23:07.420 --> 00:23:09.120
+<v Sandeep Parikh>that means we have to start thinking about
+
+334
+00:23:09.120 --> 00:23:12.020
+<v Sandeep Parikh>other language runtimes beyond just Python,
+
+335
+00:23:13.640 --> 00:23:19.140
+<v Sandeep Parikh>in JavaScript or TypeScript. So without committing any dates or anything, that's the next kind of big
+
+336
+00:23:19.140 --> 00:23:25.640
+<v Sandeep Parikh>area for us as well as how do we expand the runtime support for other object oriented or at least
+
+337
+00:23:26.320 --> 00:23:30.820
+<v Sandeep Parikh>mostly object oriented languages that exist out there that we know folks are building applications
+
+338
+00:23:30.820 --> 00:23:34.700
+<v Sandeep Parikh>and again going back to the whole agentic coding approach. When you're building these applications,
+
+339
+00:23:34.940 --> 00:23:39.120
+<v Sandeep Parikh>they're often again being built in like TypeScript and JavaScript. So I think that's a really good
+
+340
+00:23:39.120 --> 00:23:44.000
+<v Sandeep Parikh>good target for us. And then, you know, telling the story is the other big job for us is how do
+
+341
+00:23:44.000 --> 00:23:48.940
+<v Sandeep Parikh>we take some of the things that we're seeing that we know that we know the system is capable of
+
+342
+00:23:48.940 --> 00:23:54.560
+<v Sandeep Parikh>doing and how do we present them in a way that makes sense and kind of maps to people's understanding
+
+343
+00:23:54.560 --> 00:23:58.620
+<v Sandeep Parikh>in a way that makes sense for them and that whole light bulb moment, right? How do we get to that
+
+344
+00:23:58.620 --> 00:24:04.460
+<v Sandeep Parikh>with some of this new and interesting functionality we want to bring? Because tying the runtime and
+
+345
+00:24:04.460 --> 00:24:05.840
+<v Sandeep Parikh>and the persistence layer together,
+
+346
+00:24:06.080 --> 00:24:07.520
+<v Sandeep Parikh>this notion of like durability
+
+347
+00:24:07.520 --> 00:24:10.660
+<v Sandeep Parikh>or this sort of very in-depth observability stuff.
+
+348
+00:24:11.080 --> 00:24:13.120
+<v Sandeep Parikh>I think people fundamentally understand
+
+349
+00:24:13.120 --> 00:24:14.340
+<v Sandeep Parikh>the basics of those things,
+
+350
+00:24:14.420 --> 00:24:17.340
+<v Sandeep Parikh>but they haven't seen them smashed together in this way.
+
+351
+00:24:17.620 --> 00:24:20.260
+<v Sandeep Parikh>And I think that's another really exciting aspect for us
+
+352
+00:24:20.260 --> 00:24:22.800
+<v Sandeep Parikh>is getting a chance to tell the story in a big way
+
+353
+00:24:22.800 --> 00:24:24.320
+<v Sandeep Parikh>and then being able to point to things and say,
+
+354
+00:24:24.400 --> 00:24:25.840
+<v Sandeep Parikh>hey, if you wanna try it in this environment,
+
+355
+00:24:26.020 --> 00:24:26.740
+<v Sandeep Parikh>we've got that for you.
+
+356
+00:24:26.760 --> 00:24:29.280
+<v Sandeep Parikh>If you wanna try it in a big dedicated SaaS approach,
+
+357
+00:24:29.540 --> 00:24:30.760
+<v Sandeep Parikh>we've got that for you as well.
+
+358
+00:24:30.760 --> 00:24:39.500
+<v Sandeep Parikh>So we're going to make some sort of good strategic choices in the next few months so we can get GemDB in front of as many people as possible and try to tell that story.
+
+359
+00:24:42.080 --> 00:24:43.680
+<v Noah Labhart>Okay, let's switch to you individually.
+
+360
+00:24:43.820 --> 00:24:45.920
+<v Noah Labhart>Who influences the way that you work?
+
+361
+00:24:46.060 --> 00:24:49.840
+<v Noah Labhart>Name a person or many persons or something you look up to and why.
+
+362
+00:24:49.840 --> 00:24:50.800
+<v James Foster>While
+
+363
+00:24:50.800 --> 00:25:01.480
+<v James Foster>Smalltalk hasn't achieved wide popularity as a language, it has been a hidden influence on programming languages, design patterns, and agile methodologies.
+
+364
+00:25:02.110 --> 00:25:08.420
+<v James Foster>So, Alan Kay, Dan Ingalls, and others have been a significant influence for me.
+
+365
+00:25:08.840 --> 00:25:11.240
+<v James Foster>Then, I spend a lot of time reading.
+
+366
+00:25:11.240 --> 00:25:20.240
+<v James Foster>So Gerald Weinberg's books, I learned that quality is value to some person.
+
+367
+00:25:20.670 --> 00:25:30.060
+<v James Foster>From Kent Beck, I learned the value of small iterations and rapid feedback.
+
+368
+00:25:30.870 --> 00:25:36.900
+<v Sandeep Parikh>Yeah, I think for me personally, there have been a couple of standout influences for me in my career.
+
+369
+00:25:36.900 --> 00:25:38.060
+<v Sandeep Parikh>I mentioned MongoDB.
+
+370
+00:25:38.720 --> 00:25:42.700
+<v Sandeep Parikh>My boss there has had, I think, a really outsized impact on my career.
+
+371
+00:25:42.800 --> 00:25:47.860
+<v Sandeep Parikh>And not even in like a go to him for career advice or anything, but I think watching the
+
+372
+00:25:47.860 --> 00:25:53.460
+<v Sandeep Parikh>way he dealt with sort of customer challenges or product management challenges and just
+
+373
+00:25:53.460 --> 00:25:57.020
+<v Sandeep Parikh>like taking notes off to the side or making mental notes, like that's been really helpful.
+
+374
+00:25:57.120 --> 00:26:01.000
+<v Sandeep Parikh>He was the one actually who gave me that first notion of when you're building, when you're
+
+375
+00:26:01.000 --> 00:26:03.540
+<v Sandeep Parikh>talking to a customer, you're obviously want to try to say yes to everything.
+
+376
+00:26:03.540 --> 00:26:07.100
+<v Sandeep Parikh>But when you're building a product, you've got to take the other approach and say no
+
+377
+00:26:07.100 --> 00:26:07.820
+<v Sandeep Parikh>to everything first.
+
+378
+00:26:07.980 --> 00:26:13.060
+<v Sandeep Parikh>And that tension was hard for me early on, but I think I've come to understand that a
+
+379
+00:26:13.060 --> 00:26:14.480
+<v Sandeep Parikh>lot better and internalize that well.
+
+380
+00:26:14.640 --> 00:26:19.760
+<v Sandeep Parikh>And then for me, another great one was early in my career at Google, I had a great boss
+
+381
+00:26:19.760 --> 00:26:25.260
+<v Sandeep Parikh>who I think really demonstrated to me the way in which you build teams really has a
+
+382
+00:26:26.220 --> 00:26:31.960
+<v Sandeep Parikh>huge out, incredibly outsized impact on your ability to do good work and deliver over time.
+
+383
+00:26:33.540 --> 00:26:35.740
+<v Sandeep Parikh>And it's not just you have a whole bunch of smart people.
+
+384
+00:26:36.100 --> 00:26:41.000
+<v Sandeep Parikh>For us, it was a lot of, do we have the right cultural fit, the right like collaborative
+
+385
+00:26:41.000 --> 00:26:42.580
+<v Sandeep Parikh>approach with everybody we hire?
+
+386
+00:26:42.700 --> 00:26:46.680
+<v Sandeep Parikh>And that was a big part of our team's success for many years.
+
+387
+00:26:46.880 --> 00:26:48.940
+<v Sandeep Parikh>And I think I've, again, I've taken that to heart really well.
+
+388
+00:26:48.980 --> 00:26:53.040
+<v Sandeep Parikh>I can understand like, you don't need a team of like sort of 10x engineers that no one
+
+389
+00:26:53.040 --> 00:26:55.360
+<v Sandeep Parikh>wants to work with because you really won't ever actually get anything done.
+
+390
+00:26:55.560 --> 00:26:59.160
+<v Sandeep Parikh>But if you have a team of people that really want to work together and collaborate, you
+
+391
+00:26:59.160 --> 00:26:59.980
+<v Sandeep Parikh>can get there, right?
+
+392
+00:26:59.980 --> 00:27:05.700
+<v Sandeep Parikh>And just as well, if not actually get further than a team of like lone wolves could ever do.
+
+393
+00:27:05.840 --> 00:27:08.100
+<v Sandeep Parikh>So I think those are the two that really stand out for me.
+
+394
+00:27:10.740 --> 00:27:11.760
+<v Noah Labhart>Gentlemen, last question.
+
+395
+00:27:11.900 --> 00:27:13.140
+<v Noah Labhart>So you're getting on a plane.
+
+396
+00:27:13.200 --> 00:27:16.260
+<v Noah Labhart>You're sitting next to a young entrepreneur who's built the next big thing.
+
+397
+00:27:16.560 --> 00:27:17.400
+<v Noah Labhart>They're jazzed about it.
+
+398
+00:27:17.420 --> 00:27:20.400
+<v Noah Labhart>They can't wait to show it off to the world and can't wait to show it off to you right there on the plane.
+
+399
+00:27:20.820 --> 00:27:22.340
+<v Noah Labhart>What advice do you give that person?
+
+400
+00:27:22.560 --> 00:27:28.240
+<v Noah Labhart>Having gone down this road a bit, been a part of many things across your careers, deployed early versions,
+
+401
+00:27:29.980 --> 00:27:33.860
+<v Noah Labhart>lots of different software solutions, what advice would you give that person?
+
+402
+00:27:34.400 --> 00:27:40.980
+<v James Foster>My first reaction is if they've built the next big thing, maybe I should ask them for advice.
+
+403
+00:27:41.800 --> 00:27:48.320
+<v James Foster>But I could still give some suggestions. I would advise anyone in the industry to read the
+
+404
+00:27:48.320 --> 00:27:57.720
+<v James Foster>classics. One of my favorites is Dijkstra's 1972 Turing lecture, The Humble Programmer,
+
+405
+00:27:57.720 --> 00:28:05.980
+<v James Foster>where he says the competent programmer is fully aware of the strictly limited size of his own skull.
+
+406
+00:28:06.780 --> 00:28:11.800
+<v James Foster>Therefore, he approaches the programming task in full humility,
+
+407
+00:28:11.920 --> 00:28:18.200
+<v James Foster>and among other things, he avoids clever tricks like the plague.
+
+408
+00:28:18.620 --> 00:28:22.500
+<v James Foster>Half a century later, the tools we use have progressed,
+
+409
+00:28:22.860 --> 00:28:26.180
+<v James Foster>but our human brainpower is really not much different.
+
+410
+00:28:27.720 --> 00:28:34.780
+<v James Foster>clever code cheap to produce, so the discipline of avoiding clever tricks matters even more.
+
+411
+00:28:57.720 --> 00:29:02.260
+<v Sandeep Parikh>It's okay if you're wrong, but if you never learn, then you're never going to improve. And I think
+
+412
+00:29:02.260 --> 00:29:07.120
+<v Sandeep Parikh>people tend to play things safe as time goes on because they think, hey, listen, I did things a
+
+413
+00:29:07.120 --> 00:29:10.500
+<v Sandeep Parikh>certain way to get me to this point, I'm going to keep doing that. And it might not always work,
+
+414
+00:29:10.500 --> 00:29:14.300
+<v Sandeep Parikh>right? And that's even true for, I remember this is great parenting advice I got from my mom years
+
+415
+00:29:14.300 --> 00:29:18.300
+<v Sandeep Parikh>ago, which was, just because your kid liked to eat something yesterday doesn't mean that same thing
+
+416
+00:29:18.300 --> 00:29:22.560
+<v Sandeep Parikh>is going to work a week from now. So remember that. And I think that's true of how we do a lot
+
+417
+00:29:22.560 --> 00:29:28.140
+<v Sandeep Parikh>of things in our lives. The other thing I would say is using travel time and things like that
+
+418
+00:29:28.140 --> 00:29:34.500
+<v Sandeep Parikh>for work. If you fill every available sort of white space with work stuff, you will burn yourself
+
+419
+00:29:34.500 --> 00:29:38.880
+<v Sandeep Parikh>out. You're better off giving yourself a little bit of downtime and taking breaks and going for
+
+420
+00:29:38.880 --> 00:29:43.700
+<v Sandeep Parikh>walks and weaving that into your process. Otherwise, you never get a chance to step
+
+421
+00:29:43.700 --> 00:29:48.480
+<v Sandeep Parikh>away from it. You never gain any perspective. And I think some of the best problem solving time
+
+422
+00:29:48.480 --> 00:29:50.960
+<v Sandeep Parikh>is when you've taken a step back from something.
+
+423
+00:29:51.220 --> 00:29:53.660
+<v Sandeep Parikh>That would definitely be a lot of the advice I would give.
+
+424
+00:29:53.800 --> 00:29:55.720
+<v Sandeep Parikh>And then I would go back to the book or movie
+
+425
+00:29:55.720 --> 00:29:56.660
+<v Sandeep Parikh>I was reading or watching
+
+426
+00:29:56.660 --> 00:29:57.960
+<v Sandeep Parikh>so that we both get some downtime
+
+427
+00:29:57.960 --> 00:29:59.580
+<v Sandeep Parikh>and let that person enjoy their flight.
+
+428
+00:30:00.500 --> 00:30:03.200
+<v Noah Labhart>Both fantastic pieces of advice, James, Sandeep.
+
+429
+00:30:03.240 --> 00:30:04.200
+<v Noah Labhart>I really appreciate that.
+
+430
+00:30:04.340 --> 00:30:06.280
+<v Noah Labhart>Thank you for being on the show today.
+
+431
+00:30:06.340 --> 00:30:08.440
+<v Noah Labhart>And thank you for telling your creation stories
+
+432
+00:30:08.440 --> 00:30:09.220
+<v Noah Labhart>with GemDB.
+
+433
+00:30:09.820 --> 00:30:10.640
+<v Sandeep Parikh>Yeah, thank you.
+
+434
+00:30:10.660 --> 00:30:11.280
+<v Sandeep Parikh>This was a great time.
+
+435
+00:30:11.380 --> 00:30:12.460
+<v James Foster>Thank you for having us.
+
+436
+00:30:14.200 --> 00:30:16.820
+<v Noah Labhart>And this concludes another chapter of Code Story.
+
+437
+00:30:28.020 --> 00:30:34.360
+<v Noah Labhart>Code Story is hosted and produced by Noah Labhart. Be sure to subscribe on Apple Podcasts, Spotify, or
+
+438
+00:30:34.360 --> 00:30:40.260
+<v Noah Labhart>the podcasting app of your choice. And when you get a chance, leave us a review. Both things help
+
+439
+00:30:40.260 --> 00:30:41.120
+<v Noah Labhart>us out tremendously.
+
+440
+00:30:41.120 --> 00:30:44.200
+<v Noah Labhart>and
+
+441
+00:30:44.200 --> 00:30:45.540
+<v Noah Labhart>thanks again for listening
